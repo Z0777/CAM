@@ -1,0 +1,155 @@
+═══════════════════════════════════════════════════════════════════════════════
+ ACCESOS · LÓGICA DE LAS CASILLAS + Y −  (solo propiedades, sin controles nuevos)
+ Pantalla Personal > conVista_Accesos > conAccForm > galAccPermisos > conFilaPerm
+═══════════════════════════════════════════════════════════════════════════════
+ Sintaxis en español. Copia cada fórmula COMPLETA, sin "=" al inicio.
+
+ QUÉ HACE AHORA LA LÓGICA
+   • Permiso que SU ROL NO TIENE  → solo se puede marcar  +  (dárselo).
+   • Permiso que SU ROL SÍ TIENE  → solo se puede marcar  −  (quitárselo).
+   • Rol Administrador            → las dos casillas desactivadas (ve todo).
+   • Nunca quedan + y − marcadas en el mismo permiso: al marcar una se
+     desmarca la otra.
+   • lblPermRol muestra de dónde viene ("✔ rol" o "—") y el resultado final
+     para ese usuario ("ve" / "no ve"). El texto del permiso se ve gris
+     cuando el usuario NO lo verá.
+   • Se guarda igual que siempre (PermisosExtra / PermisosQuitar) y
+     fxPuede() no cambia.
+
+ Controles que se tocan: chkPermExtra, chkPermQuitar, lblPermRol, lblPermEtq
+ (y opcional lblAccPermTit). Lo demás está correcto: galAccPermisos,
+ btnSelAcc, btnGuardarAcceso, btnNuevoAcceso, lblAccResumenRol, cmbAccRol.
+
+
+───────────────────────────────────────────────────────────────────────────────
+ 1. chkPermExtra (Classic/CheckBox, casilla "+")
+───────────────────────────────────────────────────────────────────────────────
+ Default (REEMPLAZAR):
+ThisItem.Clave in colAccExtra.Clave
+And Not(
+    With(
+        { _p: Lower(Substitute(Coalesce(cmbAccRol.Selected.Permisos; ""); " "; "")) };
+        _p = "*" Or (";" & Lower(ThisItem.Clave) & ";") in (";" & _p & ";")
+    )
+)
+
+ DisplayMode (AGREGAR / REEMPLAZAR):
+If(
+    cmbAccRol.Selected.Title = "Administrador"
+    Or With(
+        { _p: Lower(Substitute(Coalesce(cmbAccRol.Selected.Permisos; ""); " "; "")) };
+        _p = "*" Or (";" & Lower(ThisItem.Clave) & ";") in (";" & _p & ";")
+    );
+    DisplayMode.Disabled;
+    DisplayMode.Edit
+)
+
+ OnCheck (REEMPLAZAR):
+If(!(ThisItem.Clave in colAccExtra.Clave); Collect(colAccExtra; { Clave: ThisItem.Clave }));;
+RemoveIf(colAccQuitar; Clave = ThisItem.Clave)
+
+ OnUncheck: está correcto.
+
+
+───────────────────────────────────────────────────────────────────────────────
+ 2. chkPermQuitar (Classic/CheckBox, casilla "−")
+───────────────────────────────────────────────────────────────────────────────
+ Default (REEMPLAZAR):
+ThisItem.Clave in colAccQuitar.Clave
+And With(
+    { _p: Lower(Substitute(Coalesce(cmbAccRol.Selected.Permisos; ""); " "; "")) };
+    _p = "*" Or (";" & Lower(ThisItem.Clave) & ";") in (";" & _p & ";")
+)
+
+ DisplayMode (AGREGAR / REEMPLAZAR):
+If(
+    cmbAccRol.Selected.Title = "Administrador"
+    Or Not(
+        With(
+            { _p: Lower(Substitute(Coalesce(cmbAccRol.Selected.Permisos; ""); " "; "")) };
+            _p = "*" Or (";" & Lower(ThisItem.Clave) & ";") in (";" & _p & ";")
+        )
+    );
+    DisplayMode.Disabled;
+    DisplayMode.Edit
+)
+
+ OnCheck (REEMPLAZAR):
+If(!(ThisItem.Clave in colAccQuitar.Clave); Collect(colAccQuitar; { Clave: ThisItem.Clave }));;
+RemoveIf(colAccExtra; Clave = ThisItem.Clave)
+
+ OnUncheck: está correcto.
+
+
+───────────────────────────────────────────────────────────────────────────────
+ 3. lblPermRol (Label, entre el texto del permiso y las casillas)
+───────────────────────────────────────────────────────────────────────────────
+ Text (REEMPLAZAR):
+With(
+    {
+        _adm: cmbAccRol.Selected.Title = "Administrador";
+        _rol: With(
+                  { _p: Lower(Substitute(Coalesce(cmbAccRol.Selected.Permisos; ""); " "; "")) };
+                  _p = "*" Or (";" & Lower(ThisItem.Clave) & ";") in (";" & _p & ";")
+              );
+        _x: ThisItem.Clave in colAccExtra.Clave;
+        _q: ThisItem.Clave in colAccQuitar.Clave
+    };
+    If(_adm; "✔ admin"; If(_rol; "✔ rol"; "—")) & Char(10) &
+    If(_adm Or ((_rol Or _x) And Not(_q)); "ve"; "no ve")
+)
+
+ Color (REEMPLAZAR):
+With(
+    {
+        _rol: With(
+                  { _p: Lower(Substitute(Coalesce(cmbAccRol.Selected.Permisos; ""); " "; "")) };
+                  _p = "*" Or (";" & Lower(ThisItem.Clave) & ";") in (";" & _p & ";")
+              );
+        _x: ThisItem.Clave in colAccExtra.Clave;
+        _q: ThisItem.Clave in colAccQuitar.Clave
+    };
+    If(
+        cmbAccRol.Selected.Title = "Administrador" Or ((_rol Or _x) And Not(_q));
+        ColorValue(hexLeafDark);
+        ColorValue(hexDanger)
+    )
+)
+
+
+───────────────────────────────────────────────────────────────────────────────
+ 4. lblPermEtq (Label, texto del permiso)
+───────────────────────────────────────────────────────────────────────────────
+ Color (REEMPLAZAR — antes leía lblPermRol.Text = "✔ rol", que ya cambió):
+With(
+    {
+        _rol: With(
+                  { _p: Lower(Substitute(Coalesce(cmbAccRol.Selected.Permisos; ""); " "; "")) };
+                  _p = "*" Or (";" & Lower(ThisItem.Clave) & ";") in (";" & _p & ";")
+              );
+        _x: ThisItem.Clave in colAccExtra.Clave;
+        _q: ThisItem.Clave in colAccQuitar.Clave
+    };
+    If(
+        cmbAccRol.Selected.Title = "Administrador" Or ((_rol Or _x) And Not(_q));
+        ColorValue(hexInk);
+        ColorValue(hexFaint)
+    )
+)
+
+
+───────────────────────────────────────────────────────────────────────────────
+ 5. (Opcional) lblAccPermTit (Label, título arriba de la lista) · Text
+───────────────────────────────────────────────────────────────────────────────
+"Permisos — ✔ rol = lo trae su rol · marca + para dar lo que su rol no tiene · marca − para quitar lo que su rol sí tiene"
+
+
+ EJEMPLO · Anina (rol Encargado)
+   • "Rendimientos · Análisis" no está en su rol → la casilla + está activa
+     → márcala → lblPermRol dice "— / ve".
+   • "Horas extras · Autorizar" sí está en su rol → la casilla − está activa
+     → márcala → lblPermRol dice "✔ rol / no ve".
+   • Guardar acceso → Anina cierra y vuelve a abrir la app.
+
+ Nota: si a un usuario se le cambia el rol, los + / − que ya no aplican se
+ limpian solos (por ejemplo, un + de algo que el rol nuevo ya incluye).

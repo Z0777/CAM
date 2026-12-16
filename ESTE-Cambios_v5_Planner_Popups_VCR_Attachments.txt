@@ -1,0 +1,421 @@
+CAMBIOS v5 · Planner (encabezado y columnas) · Orden de popups · VCR manual y múltiple · Attachments
+=====================================================================================================
+
+RESUMEN DE LA REVISIÓN
+- Popups que no se ven: no hay error de fórmula. Es el ORDEN (capas). Cada popup ocupa toda la
+  pantalla y se dibuja por encima o por debajo según su lugar en la Vista de árbol. Si conApp
+  (la pantalla principal) quedó por ENCIMA de los popups, los tapa y no se ven. Ver parte 1.
+- Initial plan / Real plan: NO estaba bien. Greenhouse y capacidad iban juntos en el mismo botón
+  (btnTlInv) y el encabezado del mes/semana era un texto de 6 pt en celdas de 16 px (el nombre del
+  mes se cortaba). Corregido: columnas Greenhouse y Capacity separadas, y encabezado de 2 filas:
+  arriba el MES abarcando sus semanas, abajo el número de semana (la semana actual en rojo).
+  Initial plan y Real plan usan la misma vista, así que el cambio aplica a los dos.
+- VCR: solo se podía elegir 1 VCR de PLN_VCR. Ahora en el popup del Set y en New Set:
+  * puedes elegir VARIOS VCR (los que quieras), y
+  * puedes ESCRIBIR un VCR que no está planificado (exceptional request): escribe el VCR ID en el
+    buscador y aparece el botón “+ Add “…” (manual · exceptional request)”.
+  * Se guardan en la misma columna VCR, separados por “; ” (ejemplo: 410215; 410216; 99001).
+  * Lógica sin cambios: las fechas Earliest/Latest y las plantas se toman de los VCR planificados
+    (Earliest = el más temprano, Latest = el más tardío, plantas = suma). Si TODOS son manuales no
+    se tocan las fechas y quedan editables. El Planner y Pipeline status ya buscan el VCR dentro
+    del texto, así que un set con varios VCR aparece en cada uno de ellos.
+- Attachments: no existía. Se agregó la pestaña “Attachments” en el popup del Set (Summary → clic
+  en un set). Ahí se agregan/quitan archivos y se guardan como adjuntos de la fila en DATASUMMARY1.
+
+
+=====================================================================
+1. ORDEN DE LOS POPUPS (esto es lo que hace que no se muestren)
+=====================================================================
+1.1 Regla de Power Apps: en la Vista de árbol, lo que está MÁS ARRIBA se dibuja ENCIMA.
+
+1.2 Orden correcto en scrMain (de arriba hacia abajo en la Vista de árbol):
+
+    ARRIBA (encima de todo)
+     1  cntConfirm        (confirmación)
+     2  cntPopNum         (número)
+     3  cntPopRango       (rango)
+     4  cntPopTexto       (texto)
+     5  cntPick           (lista de opciones; se abre ENCIMA de otros popups)
+     --- popups de sección (entre ellos el orden no importa: solo uno se ve a la vez) ---
+     6  cntPopSet, cntPopNewSet
+     7  cntPopReq, cntPopMisSol
+     8  cntPopGh, cntPopManual, cntPopResto, cntPopInv
+     9  cntPopOvr, cntPopCampo, cntPopMail
+    10  cntPopCols, cntPopXls, cntPopLab
+    11  cntPopAnio, cntPopSitio, cntPopSiembra
+     --- botones auxiliares 1×1 (btnCargar, btnSumBuild, btnPlanCargar, ...) en cualquier lugar ---
+    ABAJO (al fondo)
+    12  conApp            (pantalla principal: encabezado + secciones)
+
+1.3 Cómo dejarlo así:
+    1.3.1 Vista de árbol -> clic en conApp -> “…” -> Reordenar -> Enviar al fondo.
+          (Atajo: Ctrl+Mayús+[ ). Con solo esto los popups vuelven a verse.
+    1.3.2 Clic en cntPick -> “…” -> Reordenar -> Traer al frente.
+    1.3.3 Haz lo mismo, en este orden, con: cntPopTexto, cntPopRango, cntPopNum, cntConfirm.
+          (El último que traes al frente queda arriba de todo.)
+
+1.4 Revisa también que cada popup (cnt...) sea hijo DIRECTO de scrMain, al mismo nivel que conApp.
+    Si alguno quedó DENTRO de conApp o de conBody, no se ve: córtalo (Ctrl+X), selecciona scrMain
+    y pégalo (Ctrl+V).
+
+1.5 Cuando pegues un archivo nuevo en scrMain, Power Apps lo pone ARRIBA. Por eso
+    Fase7_C (popups comunes) siempre se pega al final.
+
+
+=====================================================================
+2. APLICAR LOS CAMBIOS · OPCIÓN A (recomendada): volver a pegar 5 archivos
+=====================================================================
+Sin tocar fórmulas a mano. Para cada archivo: primero BORRA los controles viejos (si no,
+Power Apps renombra los nuevos con _1) y luego pega. Para borrar varios: Ctrl+clic en cada
+uno en la Vista de árbol -> tecla Supr.
+
+2.1 Fase5_B_GreenhousePlanner (Planner: encabezado y columnas)
+    2.1.1 Borra secPlan (está dentro de conApp > ... > conBody).
+    2.1.2 Selecciona conBody -> Ctrl+V con Fase5_B_GreenhousePlanner_PEGAR_EN_conBody.yaml.
+
+2.2 Fase3_A_Botones (lógica VCR)
+    2.2.1 Borra: btnSetAbrir, btnSetCampos, btnSetGuardarCampo, btnSetAbrirPick, btnSetPick,
+          btnSetExtra, btnNewSetIni, btnNewSetAbrirPick, btnNewSetPick, btnNewSetGuardar.
+    2.2.2 Selecciona scrMain -> pega Fase3_A_Botones_PEGAR_EN_scrMain.yaml.
+
+2.3 Fase3_C_PopupSet_NewSet (pestaña Attachments)
+    2.3.1 Borra cntPopSet y cntPopNewSet.
+    2.3.2 Selecciona scrMain -> pega Fase3_C_PopupSet_NewSet_PEGAR_EN_scrMain.yaml.
+
+2.4 Fase7_A_Botones
+    2.4.1 Borra: btnPickAplicar, btnTxtAplicar, btnRgAplicar, btnNumAplicar, btnConfAplicar.
+    2.4.2 Selecciona scrMain -> pega Fase7_A_Botones_PEGAR_EN_scrMain.yaml.
+
+2.5 Fase7_C_PopupsComunes (VCR escrito a mano) · SIEMPRE AL FINAL
+    2.5.1 Borra: cntPick, cntPopTexto, cntPopRango, cntPopNum, cntConfirm.
+    2.5.2 Selecciona scrMain -> pega Fase7_C_PopupsComunes_PEGAR_EN_scrMain_AL_FINAL.yaml.
+
+2.6 Haz la parte 1.3.1 (conApp -> Enviar al fondo).
+2.7 Haz la parte 4 (adjuntos en DATASUMMARY1).
+
+
+=====================================================================
+3. APLICAR LOS CAMBIOS · OPCIÓN B: solo lo que cambió, a mano
+=====================================================================
+3.1 Planner
+    3.1.1 Dentro de conTlSem borra lblTlSemHd y galTlSem.
+    3.1.2 Selecciona conTlSem -> pega PEGAR_EN_conTlSem.yaml (lblTlHdInv, lblTlHdCap, htmlTlSem).
+    3.1.3 Selecciona galTimeline -> pega PEGAR_EN_galTimeline.yaml (lblTlCap).
+    3.1.4 Cambia las propiedades de la sección 6 que dicen Planner.
+3.2 VCR escrito a mano
+    3.2.1 Selecciona cntPickBox -> pega PEGAR_EN_cntPickBox.yaml (btnPickLibre).
+    3.2.2 Queda al final de cntPickBox: “…” -> Reordenar -> Enviar hacia atrás hasta que quede
+          justo debajo de txtPickBuscar.
+    3.2.3 Cambia las propiedades de la sección 6 (cntPick, btnPickAplicar, btnSet..., btnNewSet...).
+3.3 Attachments
+    3.3.1 Selecciona cntPopSetBox -> pega PEGAR_EN_cntPopSetBox.yaml (conSetAdj).
+    3.3.2 Muévelo para que quede ENCIMA de cntPopSetPie (Reordenar -> Enviar hacia atrás 1 vez).
+    3.3.3 Cambia galSetTabs.Items (sección 6).
+
+
+=====================================================================
+4. ADJUNTOS EN DATASUMMARY1 (una vez)
+=====================================================================
+4.1 DATASUMMARY1 -> ⚙ -> Configuración de la lista -> Configuración avanzada ->
+    Datos adjuntos: Habilitado -> Aceptar.
+4.2 En la app: panel Datos -> DATASUMMARY1 -> “…” -> Actualizar.
+4.3 Prueba: Summary -> clic en un set -> pestaña Attachments -> 📎 Attach file -> 📎 Save files.
+
+
+=====================================================================
+5. CÓMO SE USA EL VCR NUEVO
+=====================================================================
+5.1 Popup del set -> campo VCR ID -> se abre la lista de VCR del cultivo.
+5.2 Marca uno o varios (cada clic agrega/quita) -> Apply (n).
+5.3 VCR no planificado: escríbelo en el buscador -> clic en “+ Add “…” (manual · exceptional
+    request)” -> queda marcado -> Apply.
+5.4 Para quitar todos los VCR: (empty) -> Apply (none).
+5.5 En New Set funciona igual.
+
+
+=====================================================================
+6. PROPIEDADES QUE CAMBIARON (sintaxis de la barra de fórmulas en español)
+   Solo para la OPCIÓN B. Con la opción A ya vienen incluidas.
+=====================================================================
+--------------------------------------------------------------------
+Control: conTlInner
+Tipo/Ubicación: Contenedor · conTlScroll > conTlInner
+Propiedad: Width
+
+Max(Parent.Width; 160 + varSemanas * 16)
+
+--------------------------------------------------------------------
+Control: conTlSem
+Tipo/Ubicación: Contenedor · conTlInner > conTlSem
+Propiedad: Height
+
+34
+
+--------------------------------------------------------------------
+Control: btnTlInv
+Tipo/Ubicación: Botón · galTimeline (plantilla)
+Propiedad: Text
+
+ThisItem.Cod
+
+--------------------------------------------------------------------
+Control: btnTlInv
+Tipo/Ubicación: Botón · galTimeline (plantilla)
+Propiedad: Width
+
+90
+
+--------------------------------------------------------------------
+Control: btnTlInv
+Tipo/Ubicación: Botón · galTimeline (plantilla)
+Propiedad: PaddingLeft
+
+6
+
+--------------------------------------------------------------------
+Control: galCeldas
+Tipo/Ubicación: Galería · galTimeline (plantilla)
+Propiedad: X
+
+160
+
+--------------------------------------------------------------------
+Control: lblTlOcup
+Tipo/Ubicación: Etiqueta · conTlOcup
+Propiedad: Width
+
+156
+
+--------------------------------------------------------------------
+Control: htmlOcup
+Tipo/Ubicación: Visor HTML · conTlOcup
+Propiedad: X
+
+160
+
+--------------------------------------------------------------------
+Control: galSetTabs
+Tipo/Ubicación: Galería · cntPopSet > cntPopSetBox
+Propiedad: Items
+
+Table({K: "id"; T: "Identification"}; {K: "plan"; T: "Initial planning"}; {K: "tl"; T: "Phenological timeline"}; {K: "prod"; T: "Production & count"}; {K: "trz"; T: "Traceability & lab"}; {K: "trk"; T: "Tracking"}; {K: "req"; T: "Requests"}; {K: "x"; T: "Custom fields"}; {K: "adj"; T: "Attachments"})
+
+--------------------------------------------------------------------
+Control: txtPickBuscar
+Tipo/Ubicación: Entrada de texto · cntPick > cntPickBox
+Propiedad: HintText
+
+If(varPickLibre; "Search or type a VCR ID…"; "Search…")
+
+--------------------------------------------------------------------
+Control: icoPickX
+Tipo/Ubicación: Icono · cntPick > cntPickBox > cntPickHead
+Propiedad: OnSelect
+
+Set(varPick; false);; Set(varPickLibre; false)
+
+--------------------------------------------------------------------
+Control: btnPickFondo
+Tipo/Ubicación: Botón · cntPick
+Propiedad: OnSelect
+
+Set(varPick; false);; Set(varPickLibre; false)
+
+--------------------------------------------------------------------
+Control: btnPickOk
+Tipo/Ubicación: Botón · cntPick > cntPickBox > cntPickPie
+Propiedad: Text
+
+"Apply (" & If(IsEmpty(colPickSel); If(varPickLibre; "none"; "all"); CountRows(colPickSel)) & ")"
+
+--------------------------------------------------------------------
+Control: btnPickAplicar
+Tipo/Ubicación: Botón auxiliar 1×1 · scrMain
+Propiedad: OnSelect
+
+Set(varPick; false);; Set(varPickLibre; false);;
+Switch(First(Split(varPickCtx; ":")).Value;
+    "SUMCOL"; RemoveIf(colFSum; Col = varFCol);; ForAll(colPickSel As p; Collect(colFSum; {Col: varFCol; V: p.V}));; Select(btnSumBuild);
+    "CUR"; ClearCollect(colFCur; ForAll(colPickSel As p; {K: p.V}));; Set(varSumOver; false);; Select(btnSumBuild);
+    "COLFILT"; If(!IsBlank(First(colPickSel).V); Set(varFCol; First(colPickSel).V);; Select(btnSumColFilt));
+    "SET"; Select(btnSetPick);
+    "NEW"; Select(btnNewSetPick);
+    "REQ"; Select(btnReqPick);
+    "PLN"; Select(btnPlnPick);
+    "CFG"; Select(btnCfgPick))
+
+--------------------------------------------------------------------
+Control: btnSetCampos
+Tipo/Ubicación: Botón auxiliar 1×1 · scrMain
+Propiedad: OnSelect
+
+ClearCollect(colSetCampos;
+    ForAll(SortByColumns(Filter(colCfgCols;
+            Seccion in Switch(varSetTab; "id"; ["Identification"]; "plan"; ["Initial planning"]; "prod"; ["Production & count"]; "trz"; ["Traceability"; "Lab samples"]; "trk"; ["Tracking"]; [""])
+            && (Familias = "all" || Familias = varSet.Fam || Familias = varSet.Crop)); "Orden"; SortOrder.Ascending) As c;
+        {K: c.Clave; Etiqueta: c.Etiqueta;
+         Tipo: If(c.Clave in ["VCR"; "MCT"; "Program"; "TrialIntent"; "Generation"; "GenGen"; "OperationType"; "Season"; "Status"; "Mapped"; "ToBRFVResult2"]; "c";
+                  c.Calculada || c.Clave = "Crop" || (c.Clave in ["EarliestStartDate"; "LatestStartDate"] && !IsEmpty(Filter(colVCR0; VCRID in ForAll(Split(Coalesce(varSet.VCR; ""); ";") As q; Trim(q.Value))))); "a";
+                  c.Tipo = "Date"; "d"; c.Tipo = "Number"; "n"; c.Tipo = "Multiline text"; "m"; "t");
+         Val: Switch(c.Clave; "VCR"; varSet.VCR; "SetName"; varSet.SetName; "Field"; varSet.Field; "Rank"; varSet.Rank; "Season"; varSet.Season; "Crop"; varSet.Crop; "MCT"; varSet.MCT; "Program"; varSet.Program; "TrialIntent"; varSet.TrialIntent; "Generation"; varSet.Generation; "GenGen"; varSet.GenGen; "OperationType"; varSet.OperationType; "Status"; varSet.Status; "CycleLength"; Text(varSet.CycleLength); "Remarks"; varSet.Remarks; "PlantsRequired"; Text(varSet.PlantsRequired); "Nursery"; varSet.Nursery; "NurseryTime"; Text(varSet.NurseryTime); "Greenhouse"; varSet.Greenhouse; "PlantsTransplanted"; Text(varSet.PlantsTransplanted); "PEA"; varSet.PEA; "EarliestStartDate"; Text(varSet.EarliestStartDate; "[$-es]dd/mm/yyyy"); "LatestStartDate"; Text(varSet.LatestStartDate; "[$-es]dd/mm/yyyy"); "SowingPlan"; Text(varSet.SowingPlan; "[$-es]dd/mm/yyyy"); "SowingMaleReal"; Text(varSet.SowingMaleReal; "[$-es]dd/mm/yyyy"); "SowingFemReal"; Text(varSet.SowingFemReal; "[$-es]dd/mm/yyyy"); "GermPct"; Text(varSet.GermPct); "TissuePreReal"; Text(varSet.TissuePreReal; "[$-es]dd/mm/yyyy"); "TransplantExp"; Text(varSet.TransplantExp; "[$-es]dd/mm/yyyy"); "TransplantReal"; Text(varSet.TransplantReal; "[$-es]dd/mm/yyyy"); "DDS"; Text(varSet.DDS); "PolStartExp"; Text(varSet.PolStartExp; "[$-es]dd/mm/yyyy"); "PolStartReal"; Text(varSet.PolStartReal; "[$-es]dd/mm/yyyy"); "PolEndExp"; Text(varSet.PolEndExp; "[$-es]dd/mm/yyyy"); "PolEndReal"; Text(varSet.PolEndReal; "[$-es]dd/mm/yyyy"); "Attempts"; Text(varSet.Attempts); "HarvestFirstExp"; Text(varSet.HarvestFirstExp; "[$-es]dd/mm/yyyy"); "HarvestFirstReal"; Text(varSet.HarvestFirstReal; "[$-es]dd/mm/yyyy"); "HarvestLastExp"; Text(varSet.HarvestLastExp; "[$-es]dd/mm/yyyy"); "HarvestLastReal"; Text(varSet.HarvestLastReal; "[$-es]dd/mm/yyyy"); "CycleLengthReal"; Text(varSet.CycleLengthReal); "CompositeSampling"; Text(varSet.CompositeSampling; "[$-es]dd/mm/yyyy"); "ProcessingReal"; Text(varSet.ProcessingReal; "[$-es]dd/mm/yyyy"); "PostHarvFinish"; Text(varSet.PostHarvFinish; "[$-es]dd/mm/yyyy"); "PostHarvTime"; Text(varSet.PostHarvTime); "FNSC"; Text(varSet.FNSC); "Mapped"; varSet.Mapped; "FruitCount"; Text(varSet.FruitCount); "FRNUM"; varSet.FRNUM; "PlantsToHarvest"; Text(varSet.PlantsToHarvest); "AreaM2"; Text(varSet.AreaM2); "AreaHas"; Text(varSet.AreaHas); "GrSemilla"; Text(varSet.GrSemilla); "KlsSemilla"; Text(varSet.KlsSemilla); "SourceSet"; varSet.SourceSet; "HARVINS"; varSet.HARVINS; "Modulo"; varSet.Modulo; "Linea"; varSet.Linea; "MASSampling"; Text(varSet.MASSampling; "[$-es]dd/mm/yyyy"); "MASShipment"; Text(varSet.MASShipment; "[$-es]dd/mm/yyyy"); "MASResults"; Text(varSet.MASResults; "[$-es]dd/mm/yyyy"); "MASSelection"; Text(varSet.MASSelection; "[$-es]dd/mm/yyyy"); "HandOff"; varSet.HandOff; "DDSS"; Text(varSet.DDSS); "SowingDateHO"; Text(varSet.SowingDateHO; "[$-es]dd/mm/yyyy"); "GermcountPct"; Text(varSet.GermcountPct); "PIPAA"; Text(varSet.PIPAA; "[$-es]dd/mm/yyyy"); "ReciboUVG"; Text(varSet.ReciboUVG; "[$-es]dd/mm/yyyy"); "EnvioToBRFV"; Text(varSet.EnvioToBRFV; "[$-es]dd/mm/yyyy"); "ReciboToBRFV"; Text(varSet.ReciboToBRFV; "[$-es]dd/mm/yyyy"); "ToBRFVResult2"; varSet.ToBRFVResult2; "FPPO"; Text(varSet.FPPO; "[$-es]dd/mm/yyyy"); "SPAReal"; Text(varSet.SPAReal; "[$-es]dd/mm/yyyy"); "Successes"; Text(varSet.Successes); "GPS"; varSet.GPS; "GermcountDate"; Text(varSet.GermcountDate; "[$-es]dd/mm/yyyy"); "NurseFate"; varSet.NurseFate; "ShipTo"; varSet.ShipTo; "");
+         Fecha: Switch(c.Clave; "EarliestStartDate"; varSet.EarliestStartDate; "LatestStartDate"; varSet.LatestStartDate; "SowingPlan"; varSet.SowingPlan; "SowingMaleReal"; varSet.SowingMaleReal; "SowingFemReal"; varSet.SowingFemReal; "TissuePreReal"; varSet.TissuePreReal; "TransplantExp"; varSet.TransplantExp; "TransplantReal"; varSet.TransplantReal; "PolStartExp"; varSet.PolStartExp; "PolStartReal"; varSet.PolStartReal; "PolEndExp"; varSet.PolEndExp; "PolEndReal"; varSet.PolEndReal; "HarvestFirstExp"; varSet.HarvestFirstExp; "HarvestFirstReal"; varSet.HarvestFirstReal; "HarvestLastExp"; varSet.HarvestLastExp; "HarvestLastReal"; varSet.HarvestLastReal; "CompositeSampling"; varSet.CompositeSampling; "ProcessingReal"; varSet.ProcessingReal; "PostHarvFinish"; varSet.PostHarvFinish; "MASSampling"; varSet.MASSampling; "MASShipment"; varSet.MASShipment; "MASResults"; varSet.MASResults; "MASSelection"; varSet.MASSelection; "SowingDateHO"; varSet.SowingDateHO; "PIPAA"; varSet.PIPAA; "ReciboUVG"; varSet.ReciboUVG; "EnvioToBRFV"; varSet.EnvioToBRFV; "ReciboToBRFV"; varSet.ReciboToBRFV; "FPPO"; varSet.FPPO; "SPAReal"; varSet.SPAReal; "GermcountDate"; varSet.GermcountDate; Blank())}));;
+ClearCollect(colSetKV; ForAll(Filter(Split(varSet.CamposExtra; "§§"); !IsBlank(Value)) As p; {K: First(Split(p.Value; "::")).Value; V: Last(Split(p.Value; "::")).Value}));;
+ClearCollect(colSetExtra; ForAll(SortByColumns(Filter(colCampos; IsBlank(Cultivos) || varSet.Crop in Split(Cultivos; ";")); "Orden"; SortOrder.Ascending) As c;
+    {K: c.Clave; Etiqueta: c.Etiqueta; Tipo: c.Tipo; V: LookUp(colSetKV; K = c.Clave).V}))
+
+--------------------------------------------------------------------
+Control: btnSetGuardarCampo
+Tipo/Ubicación: Botón auxiliar 1×1 · scrMain
+Propiedad: OnSelect
+
+IfError(
+    Switch(varFCampo;
+        "VCR"; With({lst: ForAll(Split(Coalesce(varFValTxt; ""); ";") As q; Trim(q.Value))}; With({v: First(SortByColumns(Filter(colVCR0; VCRID in lst); "Early"; SortOrder.Ascending)); pl: Sum(Filter(colVCR0; VCRID in lst); Plantas); la: Max(Filter(colVCR0; VCRID in lst); Last)}; If(IsBlank(v.VCRID); Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {VCR: Coalesce(varFValTxt; "")}); Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {VCR: varFValTxt; EarliestStartDate: v.Early; LatestStartDate: la; SowingPlan: Coalesce(varSet.SowingPlan; v.Early); PlantsRequired: Coalesce(varSet.PlantsRequired; pl)}))));
+        "SetName"; Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {SetName: varFValTxt; Title: varFValTxt});
+        "Field"; Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {Field: varFValTxt});
+        "Rank"; Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {Rank: varFValTxt});
+        "Season"; Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {Season: varFValTxt});
+        "MCT"; If(IsBlank(varFValTxt); Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {MCT: Blank()}); Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {MCT: {Value: varFValTxt}}));
+        "Program"; If(IsBlank(varFValTxt); Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {Program: Blank()}); Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {Program: {Value: varFValTxt}}));
+        "TrialIntent"; If(IsBlank(varFValTxt); Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {TrialIntent: Blank()}); Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {TrialIntent: {Value: varFValTxt}}));
+        "Generation"; If(IsBlank(varFValTxt); Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {Generation: Blank()}); Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {Generation: {Value: varFValTxt}}));
+        "GenGen"; Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {GenGen: varFValTxt});
+        "OperationType"; If(IsBlank(varFValTxt); Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {OperationType: Blank()}); Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {OperationType: {Value: varFValTxt}}));
+        "Status"; If(varFValTxt = "Automatic"; Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {StatusManual: false}); Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {Status: {Value: varFValTxt}; StatusManual: true}));
+        "Remarks"; Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {Remarks: varFValTxt});
+        "PlantsRequired"; Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {PlantsRequired: If(IsBlank(varFValTxt); Blank(); Value(varFValTxt))});
+        "Nursery"; Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {Nursery: varFValTxt});
+        "Greenhouse"; Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {Greenhouse: varFValTxt});
+        "PlantsTransplanted"; Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {PlantsTransplanted: If(IsBlank(varFValTxt); Blank(); Value(varFValTxt))});
+        "PEA"; Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {PEA: varFValTxt});
+        "EarliestStartDate"; Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {EarliestStartDate: varFValFecha});
+        "LatestStartDate"; Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {LatestStartDate: varFValFecha});
+        "SowingPlan"; Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {SowingPlan: varFValFecha});
+        "SowingMaleReal"; Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {SowingMaleReal: varFValFecha});
+        "SowingFemReal"; Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {SowingFemReal: varFValFecha});
+        "GermPct"; Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {GermPct: If(IsBlank(varFValTxt); Blank(); Value(varFValTxt))});
+        "TissuePreReal"; Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {TissuePreReal: varFValFecha});
+        "TransplantReal"; Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {TransplantReal: varFValFecha});
+        "PolStartReal"; Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {PolStartReal: varFValFecha});
+        "PolEndReal"; Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {PolEndReal: varFValFecha});
+        "Attempts"; Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {Attempts: If(IsBlank(varFValTxt); Blank(); Value(varFValTxt))});
+        "HarvestFirstReal"; Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {HarvestFirstReal: varFValFecha});
+        "HarvestLastReal"; Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {HarvestLastReal: varFValFecha});
+        "CompositeSampling"; Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {CompositeSampling: varFValFecha});
+        "ProcessingReal"; Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {ProcessingReal: varFValFecha});
+        "PostHarvFinish"; Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {PostHarvFinish: varFValFecha});
+        "FNSC"; Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {FNSC: If(IsBlank(varFValTxt); Blank(); Value(varFValTxt))});
+        "Mapped"; If(IsBlank(varFValTxt); Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {Mapped: Blank()}); Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {Mapped: {Value: varFValTxt}}));
+        "FruitCount"; Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {FruitCount: If(IsBlank(varFValTxt); Blank(); Value(varFValTxt))});
+        "FRNUM"; Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {FRNUM: varFValTxt});
+        "PlantsToHarvest"; Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {PlantsToHarvest: If(IsBlank(varFValTxt); Blank(); Value(varFValTxt))});
+        "AreaM2"; Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {AreaM2: If(IsBlank(varFValTxt); Blank(); Value(varFValTxt))});
+        "GrSemilla"; Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {GrSemilla: If(IsBlank(varFValTxt); Blank(); Value(varFValTxt))});
+        "SourceSet"; Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {SourceSet: varFValTxt});
+        "HARVINS"; Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {HARVINS: varFValTxt});
+        "Modulo"; Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {Modulo: varFValTxt});
+        "Linea"; Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {Linea: varFValTxt});
+        "MASSampling"; Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {MASSampling: varFValFecha});
+        "MASShipment"; Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {MASShipment: varFValFecha});
+        "MASResults"; Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {MASResults: varFValFecha});
+        "MASSelection"; Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {MASSelection: varFValFecha});
+        "HandOff"; Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {HandOff: varFValTxt});
+        "SowingDateHO"; Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {SowingDateHO: varFValFecha});
+        "GermcountPct"; Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {GermcountPct: If(IsBlank(varFValTxt); Blank(); Value(varFValTxt))});
+        "PIPAA"; Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {PIPAA: varFValFecha});
+        "ReciboUVG"; Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {ReciboUVG: varFValFecha});
+        "EnvioToBRFV"; Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {EnvioToBRFV: varFValFecha});
+        "ReciboToBRFV"; Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {ReciboToBRFV: varFValFecha});
+        "ToBRFVResult2"; If(IsBlank(varFValTxt); Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {ToBRFVResult2: Blank()}); Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {ToBRFVResult2: {Value: varFValTxt}}));
+        "FPPO"; Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {FPPO: varFValFecha});
+        "SPAReal"; Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {SPAReal: varFValFecha});
+        "Successes"; Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {Successes: If(IsBlank(varFValTxt); Blank(); Value(varFValTxt))});
+        "GPS"; Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {GPS: varFValTxt});
+        "GermcountDate"; Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {GermcountDate: varFValFecha});
+        "NurseFate"; Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {NurseFate: varFValTxt});
+        "ShipTo"; Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {ShipTo: varFValTxt});
+        "FingerprintTissueReal"; Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {FingerprintTissueReal: varFValFecha});
+        "TissuePostReal"; Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {TissuePostReal: varFValFecha});
+        "MiniprintReal"; Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {MiniprintReal: varFValFecha});
+        "FingerprintSeedsReal"; Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {FingerprintSeedsReal: varFValFecha});
+        "ShippingReal"; Patch(DATASUMMARY1; LookUp(DATASUMMARY1; ID = varSetId); {ShippingReal: varFValFecha}));
+    Notify("Not saved: " & FirstError.Message; NotificationType.Error));;
+Select(btnSetRecalc);;
+Select(btnSetCampos)
+
+--------------------------------------------------------------------
+Control: btnSetAbrirPick
+Tipo/Ubicación: Botón auxiliar 1×1 · scrMain
+Propiedad: OnSelect
+
+With({c: LookUp(colCfgCols; Clave = varFCampo)};
+    ClearCollect(colPickItems;
+        Switch(varFCampo;
+            "VCR"; ForAll(SortByColumns(Filter(colVCR0; Cultivo = varSet.Crop); "Early"; SortOrder.Ascending) As v;
+                    {V: v.VCRID; T: v.VCRID; S: v.VCRName & " · " & Text(v.Plantas; "[$-en-US]#,##0") & " pl · " & Text(v.Early; "[$-es]dd/mm") & "–" & Text(v.Last; "[$-es]dd/mm") & If(IsBlank(v.Sets); ""; " · has set"); Hex: ""});
+            "Season"; ForAll(Sequence(8) As q; With({y: If(q.Value <= 4; varAnio + 1; varAnio); n: Mod(4 - q.Value; 4) + 1}; {V: y & ":0" & n; T: y & ":0" & n; S: ""; Hex: ""}));
+            "Status"; ForAll(Table({x: "Automatic"}; {x: "New"}; {x: "Active"}; {x: "In Progress"}; {x: "Completed"}; {x: "Locked"}; {x: "Cancelled"}) As s; {V: s.x; T: s.x; S: If(s.x = "Automatic"; "calculated from the real dates"; ""); Hex: ""});
+            "Mapped"; ForAll(Table({x: "Yes"}; {x: "No"}) As s; {V: s.x; T: s.x; S: ""; Hex: ""});
+            "ToBRFVResult2"; ForAll(Table({x: "Negative"}; {x: "Positive"}; {x: "Pending"}) As s; {V: s.x; T: s.x; S: ""; Hex: ""});
+            "OperationType"; ForAll(SortByColumns(Filter(colCat; Tipo = "Operation type"); "Orden"; SortOrder.Ascending) As s; {V: s.Valor; T: s.Valor; S: ""; Hex: ""});
+            ForAll(SortByColumns(Filter(colCat; Cultivo = varSet.Crop && Tipo = Switch(varFCampo; "MCT"; "MCT"; "Program"; "FTS Program"; "TrialIntent"; "Trial intent"; "Generation"; "Generation"; "GenGen"; "Gen>>Gen"; "")); "Orden"; SortOrder.Ascending) As s;
+                {V: s.Valor; T: s.Valor; S: If(varFCampo = "Program"; s.Workflow; ""); Hex: ""})));;
+    If(varFCampo = "VCR";
+        ClearCollect(colPickSel; Filter(ForAll(Split(Coalesce(varSet.VCR; ""); ";") As q; {V: Trim(q.Value)}); !IsBlank(V)));;
+        ForAll(colPickSel As m; If(IsBlank(LookUp(colPickItems; V = m.V).V); Collect(colPickItems; {V: m.V; T: m.V; S: "manual · exceptional request"; Hex: ""})));
+        ClearCollect(colPickSel; {V: LookUp(colSetCampos; K = varFCampo).Val}));;
+    Set(varPickCtx; "SET");; Set(varPickTit; c.Etiqueta & If(varFCampo in ["MCT"; "Program"; "TrialIntent"; "Generation"; "GenGen"; "VCR"]; " · " & varSet.Crop; ""));;
+    Set(varPickMulti; varFCampo = "VCR");; Set(varPickLibre; varFCampo = "VCR");; Set(varPickQ; "");; Reset(txtPickBuscar);; Set(varPickVacio; If(varFCampo = "Status"; ""; "(empty)"));; Set(varPick; true))
+
+--------------------------------------------------------------------
+Control: btnSetPick
+Tipo/Ubicación: Botón auxiliar 1×1 · scrMain
+Propiedad: OnSelect
+
+Set(varFValTxt; If(varFCampo = "VCR"; Concat(colPickSel; V; "; "); First(colPickSel).V));;
+Select(btnSetGuardarCampo)
+
+--------------------------------------------------------------------
+Control: btnNewSetAbrirPick
+Tipo/Ubicación: Botón auxiliar 1×1 · scrMain
+Propiedad: OnSelect
+
+ClearCollect(colPickItems;
+    Switch(varNSCampo;
+        "VCR"; ForAll(SortByColumns(Filter(colVCR0; IsBlank(varNSCrop) || Cultivo = varNSCrop); "Early"; SortOrder.Ascending) As v;
+                {V: v.VCRID; T: v.VCRID; S: v.Cultivo & " · " & v.VCRName & " · " & Text(v.Plantas; "[$-en-US]#,##0") & " pl" & If(IsBlank(v.Sets); ""; " · has set"); Hex: LookUp(colCrops; Cultivo = v.Cultivo).Hex});
+        "Crop"; ForAll(SortByColumns(colCrops; "Orden"; SortOrder.Ascending) As c; {V: c.Cultivo; T: c.Cultivo; S: c.Familia; Hex: c.Hex});
+        "Season"; ForAll(Sequence(8) As q; With({y: If(q.Value <= 4; varAnio + 1; varAnio); n: Mod(4 - q.Value; 4) + 1}; {V: y & ":0" & n; T: y & ":0" & n; S: ""; Hex: ""}));
+        "OperationType"; ForAll(SortByColumns(Filter(colCat; Tipo = "Operation type"); "Orden"; SortOrder.Ascending) As s; {V: s.Valor; T: s.Valor; S: ""; Hex: ""});
+        ForAll(SortByColumns(Filter(colCat; Cultivo = varNSCrop && Tipo = Switch(varNSCampo; "MCT"; "MCT"; "Program"; "FTS Program"; "TrialIntent"; "Trial intent"; "Generation"; "Generation"; "GenGen"; "Gen>>Gen"; "")); "Orden"; SortOrder.Ascending) As s;
+            {V: s.Valor; T: s.Valor; S: If(varNSCampo = "Program"; s.Workflow; ""); Hex: ""})));;
+If(varNSCampo = "VCR";
+    ClearCollect(colPickSel; Filter(ForAll(Split(Coalesce(varNSVcr; ""); ";") As q; {V: Trim(q.Value)}); !IsBlank(V)));;
+    ForAll(colPickSel As m; If(IsBlank(LookUp(colPickItems; V = m.V).V); Collect(colPickItems; {V: m.V; T: m.V; S: "manual · exceptional request"; Hex: ""})));
+    Clear(colPickSel));;
+Set(varPickCtx; "NEW:" & varNSCampo);; Set(varPickTit; varNSCampo & If(IsBlank(varNSCrop); ""; " · " & varNSCrop));; Set(varPickMulti; varNSCampo = "VCR");; Set(varPickLibre; varNSCampo = "VCR");; Set(varPickQ; "");; Reset(txtPickBuscar);; Set(varPickVacio; "(empty)");; Set(varPick; true)
+
+--------------------------------------------------------------------
+Control: btnNewSetPick
+Tipo/Ubicación: Botón auxiliar 1×1 · scrMain
+Propiedad: OnSelect
+
+With({v: First(colPickSel).V; campo: Last(Split(varPickCtx; ":")).Value};
+    Switch(campo;
+        "VCR"; With({lst: colPickSel.V};
+            With({r: First(SortByColumns(Filter(colVCR0; VCRID in lst); "Early"; SortOrder.Ascending))};
+                Set(varNSVcr; Concat(colPickSel; V; "; "));;
+                If(!IsBlank(r.VCRID);
+                    If(r.Cultivo <> varNSCrop; Set(varNSCrop; r.Cultivo);; Set(varNSMCT; "");; Set(varNSProgram; "");; Set(varNSTI; "");; Set(varNSGen; "");; Set(varNSGenGen; ""));;
+                    Set(varNSEarly; r.Early);; Set(varNSLast; Max(Filter(colVCR0; VCRID in lst); Last));; Set(varNSPlan; r.Early);; Set(varNSPlantas; Sum(Filter(colVCR0; VCRID in lst); Plantas));;
+                    Set(varNSSeason; Year(r.Early) & ":0" & RoundUp(Month(r.Early) / 3; 0));;
+                    Reset(dpNSEarly);; Reset(dpNSLast);; Reset(dpNSPlan);; Reset(txtNSPlantas))));
+        "Crop"; If(v <> varNSCrop; Set(varNSCrop; v);; Set(varNSMCT; "");; Set(varNSProgram; "");; Set(varNSTI; "");; Set(varNSGen; "");; Set(varNSGenGen; "");; If(!IsBlank(varNSVcr) && !IsEmpty(Filter(colVCR0; VCRID in ForAll(Split(varNSVcr; ";") As q; Trim(q.Value)) && Cultivo <> v)); Set(varNSVcr; "")));
+        "Season"; Set(varNSSeason; v);
+        "MCT"; Set(varNSMCT; v);
+        "Program"; Set(varNSProgram; v);
+        "TrialIntent"; Set(varNSTI; v);
+        "Generation"; Set(varNSGen; v);; Set(varNSGenGen; First(Filter(colCat; Tipo = "Gen>>Gen" && Cultivo = varNSCrop && StartsWith(Valor; v & ">>"))).Valor);
+        "GenGen"; Set(varNSGenGen; v);
+        "OperationType"; Set(varNSOp; v)))
+
