@@ -1,0 +1,460 @@
+- btnFichasIni:
+    Control: Classic/Button@2.2.0
+    Properties:
+      BorderColor: |-
+        =RGBA(0, 0, 0, 0)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =0
+      Color: |-
+        =RGBA(0, 0, 0, 0)
+      DisabledColor: |-
+        =RGBA(148, 163, 184, 1)
+      DisabledFill: |-
+        =RGBA(229, 231, 235, 1)
+      Fill: |-
+        =RGBA(0, 0, 0, 0)
+      Font: |-
+        =Font.'Segoe UI'
+      FontWeight: =FontWeight.Semibold
+      Height: =1
+      HoverColor: |-
+        =RGBA(0, 0, 0, 0)
+      HoverFill: |-
+        =RGBA(0, 0, 0, 0)
+      LayoutMinHeight: =0
+      LayoutMinWidth: =0
+      OnSelect: |-
+        =ClearCollect(colFichaSel, If(IsEmpty(colSumSel), ForAll(colSumF As x, {ID: x.ID}), ForAll(colSumSel As x, {ID: x.ID})));
+        If(CountRows(colFichaSel) > 60, Notify("Up to 60 sets per PDF: the first 60 are used", NotificationType.Warning));
+        ClearCollect(colFichas,
+            ForAll(FirstN(colFichaSel, 60) As q,
+                With({s: LookUp(colSets, ID = q.ID)},
+                    {ID: s.ID, SetName: Coalesce(s.SetName, "(no Set Name)"), Field: Coalesce(s.Field, ""), Crop: s.Crop,
+                     Hex: Coalesce(LookUp(colCrops, Cultivo = s.Crop).Hex, "#6b7a6f"), Season: Coalesce(s.Season, ""), Gh: Coalesce(s.Greenhouse, ""),
+                     Rank: Coalesce(s.Rank, ""), Vcr: Coalesce(s.VCR, ""),
+                     Ins: Trim(Coalesce(s.HARVINS, "") & If(IsBlank(s.Remarks), "", Char(10) & s.Remarks)), Sow: "auto"})));
+        RemoveIf(colFichas, IsBlank(ID));
+        Clear(colFichaAct);
+        ForAll(colFichas As f,
+            With({s: LookUp(colSets, ID = f.ID), e: Filter(colEtSet, SetID = f.ID && K in ["Transplant", "PolStart", "PolEnd", "HarvestFirst", "HarvestLast"])},
+                Collect(colFichaAct,
+                    Table(
+                        With({d: Coalesce(s.SowingFemReal, s.SowingFemExp)},
+                            {ID: f.ID, O: 1, K: "SowingFem", Ap: !IsEmpty(Filter(colEtSet, SetID = f.ID && K = "SowingFem")), L: "Sowing ♀ female",
+                             D: If(IsBlank(d), "", Text(d, "dd/mm/yyyy")), W: If(IsBlank(d), "", Text(ISOWeekNum(d))),
+                             S: If(!IsBlank(s.SowingFemReal), "REAL", IsBlank(d), "", d < Today(), "LATE", "EXPECTED")}),
+                        With({d: Coalesce(s.SowingMaleReal, s.SowingMaleExp)},
+                            {ID: f.ID, O: 2, K: "SowingMale", Ap: !IsEmpty(Filter(colEtSet, SetID = f.ID && K = "SowingMale")), L: "Sowing ♂ male",
+                             D: If(IsBlank(d), "", Text(d, "dd/mm/yyyy")), W: If(IsBlank(d), "", Text(ISOWeekNum(d))),
+                             S: If(!IsBlank(s.SowingMaleReal), "REAL", IsBlank(d), "", d < Today(), "LATE", "EXPECTED")})));
+                Collect(colFichaAct,
+                    ForAll(e As a,
+                        With({d: Coalesce(a.Real, a.Exp)},
+                            {ID: f.ID, O: a.O + 10, K: a.K, Ap: true,
+                             L: Switch(a.K, "Transplant", "Transplant", "PolStart", "Pollination start", "PolEnd", "Pollination end", "HarvestFirst", "Harvest start", "Harvest end"),
+                             D: If(IsBlank(d), "", Text(d, "dd/mm/yyyy")),
+                             W: If(IsBlank(d), "", Text(ISOWeekNum(d))),
+                             S: If(!IsBlank(a.Real), "REAL", IsBlank(d), "", d < Today(), "LATE", "EXPECTED")})))));
+        Set(varFichaCrop, "*");
+        Select(btnFichaEx);
+        Set(varFichaId, First(colFichas).ID);
+        If(IsEmpty(colFichas), Notify("Select sets in Summary first", NotificationType.Warning), Set(varPop, "FICHAS"))
+      PressedColor: |-
+        =RGBA(0, 0, 0, 0)
+      PressedFill: |-
+        =RGBA(0, 0, 0, 0)
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      Size: =1
+      TabIndex: |-
+        =-1
+      Text: |-
+        ="btnFichasIni"
+      Width: =1
+      X: =20
+      Y: =0
+- btnFichaEx:
+    Control: Classic/Button@2.2.0
+    Properties:
+      BorderColor: |-
+        =RGBA(0, 0, 0, 0)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =0
+      Color: |-
+        =RGBA(0, 0, 0, 0)
+      DisabledColor: |-
+        =RGBA(148, 163, 184, 1)
+      DisabledFill: |-
+        =RGBA(229, 231, 235, 1)
+      Fill: |-
+        =RGBA(0, 0, 0, 0)
+      Font: |-
+        =Font.'Segoe UI'
+      FontWeight: =FontWeight.Semibold
+      Height: =1
+      HoverColor: |-
+        =RGBA(0, 0, 0, 0)
+      HoverFill: |-
+        =RGBA(0, 0, 0, 0)
+      LayoutMinHeight: =0
+      LayoutMinWidth: =0
+      OnSelect: |-
+        =RemoveIf(colFichaEx, varFichaCrop = "*" || ID in Filter(colFichas, Crop = varFichaCrop).ID);
+        ForAll(Filter(colFichas, varFichaCrop = "*" || Crop = varFichaCrop) As f,
+            With({s: LookUp(colSets, ID = f.ID), cfg: Filter(colCat, Tipo = "Sheet field" && Cultivo = f.Crop)},
+                Collect(colFichaEx,
+                    ForAll(FirstN(If(IsEmpty(cfg), Table({Valor: "PlantsRequired"}, {Valor: "Generation"}, {Valor: "Program"}, {Valor: "Nursery"}),
+                                     ForAll(SortByColumns(cfg, "Orden", SortOrder.Ascending) As c, {Valor: c.Valor})), 4) As k,
+                        {ID: f.ID, K: Switch(k.Valor, "PlantsRequired", "Plants required", "Generation", "Generation", "GenGen", "Gen>>Gen", "Program", "Program", "MCT", "MCT", "TrialIntent", "Trial intent", "Nursery", "Nursery", "PEA", "PEA", "OperationType", "Operation type", "Status", "Status", "PlantsTransplanted", "Transplanted plants", "SourceSet", "Source set", "Modulo", "Modulo", "Linea", "Linea", "GPS", "GPS", k.Valor), V: Switch(k.Valor, "VCR", s.VCR, "SetName", s.SetName, "Field", s.Field, "Rank", s.Rank, "Season", s.Season, "Crop", s.Crop, "MCT", s.MCT, "Program", s.Program, "TrialIntent", s.TrialIntent, "Generation", s.Generation, "GenGen", s.GenGen, "OperationType", s.OperationType, "Status", s.Status, "CycleLength", Text(s.CycleLength), "Remarks", s.Remarks, "PlantsRequired", Text(s.PlantsRequired), "Nursery", s.Nursery, "NurseryTime", Text(s.NurseryTime), "Greenhouse", s.Greenhouse, "PlantsTransplanted", Text(s.PlantsTransplanted), "PEA", s.PEA, "EarliestStartDate", Text(s.EarliestStartDate, "[$-es]dd/mm/yyyy"), "LatestStartDate", Text(s.LatestStartDate, "[$-es]dd/mm/yyyy"), "SowingPlan", Text(s.SowingPlan, "[$-es]dd/mm/yyyy"), "SowingMaleReal", Text(s.SowingMaleReal, "[$-es]dd/mm/yyyy"), "SowingFemReal", Text(s.SowingFemReal, "[$-es]dd/mm/yyyy"), "GermPct", Text(s.GermPct), "TissuePreReal", Text(s.TissuePreReal, "[$-es]dd/mm/yyyy"), "TransplantExp", Text(s.TransplantExp, "[$-es]dd/mm/yyyy"), "TransplantReal", Text(s.TransplantReal, "[$-es]dd/mm/yyyy"), "DDS", Text(s.DDS), "PolStartExp", Text(s.PolStartExp, "[$-es]dd/mm/yyyy"), "PolStartReal", Text(s.PolStartReal, "[$-es]dd/mm/yyyy"), "PolEndExp", Text(s.PolEndExp, "[$-es]dd/mm/yyyy"), "PolEndReal", Text(s.PolEndReal, "[$-es]dd/mm/yyyy"), "Attempts", Text(s.Attempts), "HarvestFirstExp", Text(s.HarvestFirstExp, "[$-es]dd/mm/yyyy"), "HarvestFirstReal", Text(s.HarvestFirstReal, "[$-es]dd/mm/yyyy"), "HarvestLastExp", Text(s.HarvestLastExp, "[$-es]dd/mm/yyyy"), "HarvestLastReal", Text(s.HarvestLastReal, "[$-es]dd/mm/yyyy"), "CycleLengthReal", Text(s.CycleLengthReal), "CompositeSampling", Text(s.CompositeSampling, "[$-es]dd/mm/yyyy"), "ProcessingReal", Text(s.ProcessingReal, "[$-es]dd/mm/yyyy"), "PostHarvFinish", Text(s.PostHarvFinish, "[$-es]dd/mm/yyyy"), "PostHarvTime", Text(s.PostHarvTime), "FNSC", Text(s.FNSC), "Mapped", s.Mapped, "FruitCount", Text(s.FruitCount), "FRNUM", s.FRNUM, "PlantsToHarvest", Text(s.PlantsToHarvest), "AreaM2", Text(s.AreaM2), "AreaHas", Text(s.AreaHas), "GrSemilla", Text(s.GrSemilla), "KlsSemilla", Text(s.KlsSemilla), "SourceSet", s.SourceSet, "HARVINS", s.HARVINS, "Modulo", s.Modulo, "Linea", s.Linea, "MASSampling", Text(s.MASSampling, "[$-es]dd/mm/yyyy"), "MASShipment", Text(s.MASShipment, "[$-es]dd/mm/yyyy"), "MASResults", Text(s.MASResults, "[$-es]dd/mm/yyyy"), "MASSelection", Text(s.MASSelection, "[$-es]dd/mm/yyyy"), "HandOff", s.HandOff, "DDSS", Text(s.DDSS), "SowingDateHO", Text(s.SowingDateHO, "[$-es]dd/mm/yyyy"), "GermcountPct", Text(s.GermcountPct), "PIPAA", Text(s.PIPAA, "[$-es]dd/mm/yyyy"), "ReciboUVG", Text(s.ReciboUVG, "[$-es]dd/mm/yyyy"), "EnvioToBRFV", Text(s.EnvioToBRFV, "[$-es]dd/mm/yyyy"), "ReciboToBRFV", Text(s.ReciboToBRFV, "[$-es]dd/mm/yyyy"), "ToBRFVResult2", s.ToBRFVResult2, "FPPO", Text(s.FPPO, "[$-es]dd/mm/yyyy"), "SPAReal", Text(s.SPAReal, "[$-es]dd/mm/yyyy"), "Successes", Text(s.Successes), "GPS", s.GPS, "GermcountDate", Text(s.GermcountDate, "[$-es]dd/mm/yyyy"), "NurseFate", s.NurseFate, "ShipTo", s.ShipTo, "")}))))
+      PressedColor: |-
+        =RGBA(0, 0, 0, 0)
+      PressedFill: |-
+        =RGBA(0, 0, 0, 0)
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      Size: =1
+      TabIndex: |-
+        =-1
+      Text: |-
+        ="btnFichaEx"
+      Width: =1
+      X: =21
+      Y: =0
+- btnFichaCfgAbrir:
+    Control: Classic/Button@2.2.0
+    Properties:
+      BorderColor: |-
+        =RGBA(0, 0, 0, 0)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =0
+      Color: |-
+        =RGBA(0, 0, 0, 0)
+      DisabledColor: |-
+        =RGBA(148, 163, 184, 1)
+      DisabledFill: |-
+        =RGBA(229, 231, 235, 1)
+      Fill: |-
+        =RGBA(0, 0, 0, 0)
+      Font: |-
+        =Font.'Segoe UI'
+      FontWeight: =FontWeight.Semibold
+      Height: =1
+      HoverColor: |-
+        =RGBA(0, 0, 0, 0)
+      HoverFill: |-
+        =RGBA(0, 0, 0, 0)
+      LayoutMinHeight: =0
+      LayoutMinWidth: =0
+      OnSelect: |-
+        =With({cr: LookUp(colFichas, ID = varFichaId).Crop},
+            Set(varFichaCrop, cr);
+            ClearCollect(colPickItems, ForAll(Table({V: "PlantsRequired", T: "Plants required"}, {V: "Generation", T: "Generation"}, {V: "GenGen", T: "Gen>>Gen"}, {V: "Program", T: "Program"}, {V: "MCT", T: "MCT"}, {V: "TrialIntent", T: "Trial intent"}, {V: "Nursery", T: "Nursery"}, {V: "PEA", T: "PEA"}, {V: "OperationType", T: "Operation type"}, {V: "Status", T: "Status"}, {V: "PlantsTransplanted", T: "Transplanted plants"}, {V: "SourceSet", T: "Source set"}, {V: "Modulo", T: "Modulo"}, {V: "Linea", T: "Linea"}, {V: "GPS", T: "GPS"}) As o, {V: o.V, T: o.T, S: "", Hex: ""}));
+            ClearCollect(colPickSel, ForAll(Filter(colCat, Tipo = "Sheet field" && Cultivo = cr) As c, {V: c.Valor}));
+            Set(varPickCtx, "FICHA"); Set(varPickTit, "Sheet fields · " & cr & " (max 4)"); Set(varPickMulti, true); Set(varPickLibre, false);
+            Set(varPickQ, ""); Reset(txtPickBuscar); Set(varPickVacio, ""); Set(varPick, true))
+      PressedColor: |-
+        =RGBA(0, 0, 0, 0)
+      PressedFill: |-
+        =RGBA(0, 0, 0, 0)
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      Size: =1
+      TabIndex: |-
+        =-1
+      Text: |-
+        ="btnFichaCfgAbrir"
+      Width: =1
+      X: =22
+      Y: =0
+- btnFichaCfgGuardar:
+    Control: Classic/Button@2.2.0
+    Properties:
+      BorderColor: |-
+        =RGBA(0, 0, 0, 0)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =0
+      Color: |-
+        =RGBA(0, 0, 0, 0)
+      DisabledColor: |-
+        =RGBA(148, 163, 184, 1)
+      DisabledFill: |-
+        =RGBA(229, 231, 235, 1)
+      Fill: |-
+        =RGBA(0, 0, 0, 0)
+      Font: |-
+        =Font.'Segoe UI'
+      FontWeight: =FontWeight.Semibold
+      Height: =1
+      HoverColor: |-
+        =RGBA(0, 0, 0, 0)
+      HoverFill: |-
+        =RGBA(0, 0, 0, 0)
+      LayoutMinHeight: =0
+      LayoutMinWidth: =0
+      OnSelect: |-
+        =If(CountRows(colPickSel) > 4, Notify("Choose up to 4 fields", NotificationType.Warning),
+            IfError(
+                RemoveIf(CFG_CATALOGOS, Tipo = "Sheet field" && Cultivo = varFichaCrop);
+                ForAll(colPickSel As p, Patch(CFG_CATALOGOS, Defaults(CFG_CATALOGOS), {Title: p.V, Tipo: "Sheet field", Cultivo: varFichaCrop, Orden: 1, Activo: true}));
+                RemoveIf(colCat, Tipo = "Sheet field" && Cultivo = varFichaCrop);
+                ForAll(colPickSel As p, Collect(colCat, {Tipo: "Sheet field", Cultivo: varFichaCrop, Valor: p.V, Workflow: "", Orden: 1, SpId: 0}));
+                Select(btnFichaEx);
+                Notify("Sheet fields saved for " & varFichaCrop, NotificationType.Success),
+                Notify("Not saved: " & FirstError.Message, NotificationType.Error)))
+      PressedColor: |-
+        =RGBA(0, 0, 0, 0)
+      PressedFill: |-
+        =RGBA(0, 0, 0, 0)
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      Size: =1
+      TabIndex: |-
+        =-1
+      Text: |-
+        ="btnFichaCfgGuardar"
+      Width: =1
+      X: =23
+      Y: =0
+- btnFichasPdf:
+    Control: Classic/Button@2.2.0
+    Properties:
+      BorderColor: |-
+        =RGBA(0, 0, 0, 0)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =0
+      Color: |-
+        =RGBA(0, 0, 0, 0)
+      DisabledColor: |-
+        =RGBA(148, 163, 184, 1)
+      DisabledFill: |-
+        =RGBA(229, 231, 235, 1)
+      Fill: |-
+        =RGBA(0, 0, 0, 0)
+      Font: |-
+        =Font.'Segoe UI'
+      FontWeight: =FontWeight.Semibold
+      Height: =1
+      HoverColor: |-
+        =RGBA(0, 0, 0, 0)
+      HoverFill: |-
+        =RGBA(0, 0, 0, 0)
+      LayoutMinHeight: =0
+      LayoutMinWidth: =0
+      OnSelect: |-
+        =Set(varMsgCarga, "Creating PDF · " & CountRows(colFichas) & " page(s)…");
+        Set(varFichaJson, "{""n"":""Sheets_" & Text(Now(), "yyyymmdd_hhmm") & """,""s"":" &
+            JSON(ForAll(colFichas As f,
+                {set: f.SetName, field: f.Field, crop: f.Crop, hex: f.Hex, season: f.Season, gh: f.Gh, rank: f.Rank, vcr: f.Vcr, ins: f.Ins,
+                 act: ForAll(SortByColumns(Filter(colFichaAct, ID = f.ID && ((ThisRecord.K <> "SowingFem" && ThisRecord.K <> "SowingMale") || f.Sow = "both" || (f.Sow = "fem" && ThisRecord.K = "SowingFem") || (f.Sow = "male" && ThisRecord.K = "SowingMale") || (f.Sow = "auto" && ThisRecord.Ap))), "O", SortOrder.Ascending) As a, {l: a.L, d: a.D, w: a.W, s: a.S}),
+                 ex: ForAll(Filter(colFichaEx, ID = f.ID && !IsBlank(K)) As x, {k: x.K, v: x.V})})) & "}");
+        Set(varFichaRes, Blank());
+        IfError(Set(varFichaRes, PIPE_FichasPDF.Run(varFichaJson)), Notify("PDF not created: " & FirstError.Message, NotificationType.Error));
+        Set(varMsgCarga, "");
+        If(!IsBlank(varFichaRes.url), Download(varFichaRes.url); Notify("PDF downloaded · " & CountRows(colFichas) & " page(s)", NotificationType.Success))
+      PressedColor: |-
+        =RGBA(0, 0, 0, 0)
+      PressedFill: |-
+        =RGBA(0, 0, 0, 0)
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      Size: =1
+      TabIndex: |-
+        =-1
+      Text: |-
+        ="btnFichasPdf"
+      Width: =1
+      X: =24
+      Y: =0
+- btnImpIni:
+    Control: Classic/Button@2.2.0
+    Properties:
+      BorderColor: |-
+        =RGBA(0, 0, 0, 0)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =0
+      Color: |-
+        =RGBA(0, 0, 0, 0)
+      DisabledColor: |-
+        =RGBA(148, 163, 184, 1)
+      DisabledFill: |-
+        =RGBA(229, 231, 235, 1)
+      Fill: |-
+        =RGBA(0, 0, 0, 0)
+      Font: |-
+        =Font.'Segoe UI'
+      FontWeight: =FontWeight.Semibold
+      Height: =1
+      HoverColor: |-
+        =RGBA(0, 0, 0, 0)
+      HoverFill: |-
+        =RGBA(0, 0, 0, 0)
+      LayoutMinHeight: =0
+      LayoutMinWidth: =0
+      OnSelect: |-
+        =Set(varImpSol, true); Set(varImpCuc, true); Set(varImpBorra, false); Set(varImpCrear, true); Set(varImpF, "all"); Set(varImpListo, false);
+        Clear(colImpRes); Clear(colImpKpi);
+        Set(varPop, "XLSIMP")
+      PressedColor: |-
+        =RGBA(0, 0, 0, 0)
+      PressedFill: |-
+        =RGBA(0, 0, 0, 0)
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      Size: =1
+      TabIndex: |-
+        =-1
+      Text: |-
+        ="btnImpIni"
+      Width: =1
+      X: =25
+      Y: =0
+- btnImpTest:
+    Control: Classic/Button@2.2.0
+    Properties:
+      BorderColor: |-
+        =RGBA(0, 0, 0, 0)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =0
+      Color: |-
+        =RGBA(0, 0, 0, 0)
+      DisabledColor: |-
+        =RGBA(148, 163, 184, 1)
+      DisabledFill: |-
+        =RGBA(229, 231, 235, 1)
+      Fill: |-
+        =RGBA(0, 0, 0, 0)
+      Font: |-
+        =Font.'Segoe UI'
+      FontWeight: =FontWeight.Semibold
+      Height: =1
+      HoverColor: |-
+        =RGBA(0, 0, 0, 0)
+      HoverFill: |-
+        =RGBA(0, 0, 0, 0)
+      LayoutMinHeight: =0
+      LayoutMinWidth: =0
+      OnSelect: |-
+        =Set(varMsgCarga, "Reading the Excel tables…");
+        Set(varImpListo, false);
+        Clear(colImpIn);
+        If(varImpSol, Collect(colImpIn, ForAll(Filter(tblSolanaceas, !IsBlank(Trim(Text('Set Name')))) As r,
+                With({pVCR: With({t: Trim(Text(r.'VCR ID'))}, If(IsBlank(t), "", IfError(Text(Value(Substitute(t, ",", ""), "en-US"), "0"), t))), pField: Trim(Text(r.'Field')), pRank: Trim(Text(r.'Rank')), pSeason: Trim(Text(r.'Season')), pCrop: With({t: Trim(Text(r.'Crop'))}, Switch(Lower(t), "tomate", "Tomato", "tomato", "Tomato", "chile", "Pepper", "pimiento", "Pepper", "pepper", "Pepper", "pepino", "Cucumber", "cucumber", "Cucumber", "melon", "Melon", "melón", "Melon", "sandia", "Watermelon", "sandía", "Watermelon", "watermelon", "Watermelon", t)), pMCT: Trim(Text(r.'MCT')), pProgram: Trim(Text(r.'FTS Program')), pTrialIntent: Trim(Text(r.'Trial intent')), pGeneration: Trim(Text(r.'Generation')), pGenGen: Trim(Text(r.'Gen>>Gen')), pOperationType: Trim(Text(r.'Operation type')), pPlantsRequired: With({v: r.'Required plants'}, If(IsBlank(Trim(Text(v))), Blank(), IfError(Value(v, "en-US"), IfError(Value(Substitute(Substitute(Substitute(Trim(Text(v)), ",", ""), " pl", ""), "%", ""), "en-US"), Blank())))), pNursery: Trim(Text(r.'Nursery')), pGreenhouse: Trim(Text(r.'Greenhouse')), pPlantsTransplanted: With({v: r.'Transplanted plants'}, If(IsBlank(Trim(Text(v))), Blank(), IfError(Value(v, "en-US"), IfError(Value(Substitute(Substitute(Substitute(Trim(Text(v)), ",", ""), " pl", ""), "%", ""), "en-US"), Blank())))), pPEA: Trim(Text(r.'PEA Responsible')), pEarliestStartDate: With({t: Trim(Text(r.'Earliest start date'))}, If(IsBlank(t) || StartsWith(t, "#"), Blank(), IsMatch(t, "\d{5}([.,]\d+)?"), DateAdd(Date(1899, 12, 30), RoundDown(Value(Substitute(t, ",", "."), "en-US"), 0), TimeUnit.Days), IfError(DateValue(t, "es-ES"), IfError(DateValue(t, "en-US"), Blank())))), pLatestStartDate: With({t: Trim(Text(r.'Latest start date'))}, If(IsBlank(t) || StartsWith(t, "#"), Blank(), IsMatch(t, "\d{5}([.,]\d+)?"), DateAdd(Date(1899, 12, 30), RoundDown(Value(Substitute(t, ",", "."), "en-US"), 0), TimeUnit.Days), IfError(DateValue(t, "es-ES"), IfError(DateValue(t, "en-US"), Blank())))), pSowingPlan: With({t: Trim(Text(r.'Planned sowing date'))}, If(IsBlank(t) || StartsWith(t, "#"), Blank(), IsMatch(t, "\d{5}([.,]\d+)?"), DateAdd(Date(1899, 12, 30), RoundDown(Value(Substitute(t, ",", "."), "en-US"), 0), TimeUnit.Days), IfError(DateValue(t, "es-ES"), IfError(DateValue(t, "en-US"), Blank())))), pSowingMaleReal: With({t: Trim(Text(r.'Male Sowing Date'))}, If(IsBlank(t) || StartsWith(t, "#"), Blank(), IsMatch(t, "\d{5}([.,]\d+)?"), DateAdd(Date(1899, 12, 30), RoundDown(Value(Substitute(t, ",", "."), "en-US"), 0), TimeUnit.Days), IfError(DateValue(t, "es-ES"), IfError(DateValue(t, "en-US"), Blank())))), pGermPct: With({v: r.'GERM %'}, If(IsBlank(Trim(Text(v))), Blank(), IfError(Value(v, "en-US"), IfError(Value(Substitute(Substitute(Substitute(Trim(Text(v)), ",", ""), " pl", ""), "%", ""), "en-US"), Blank())))), pTissuePreReal: With({t: Trim(Text(r.'Tissue collection Date'))}, If(IsBlank(t) || StartsWith(t, "#"), Blank(), IsMatch(t, "\d{5}([.,]\d+)?"), DateAdd(Date(1899, 12, 30), RoundDown(Value(Substitute(t, ",", "."), "en-US"), 0), TimeUnit.Days), IfError(DateValue(t, "es-ES"), IfError(DateValue(t, "en-US"), Blank())))), pTransplantReal: With({t: Trim(Text(r.'Real transplanting date'))}, If(IsBlank(t) || StartsWith(t, "#"), Blank(), IsMatch(t, "\d{5}([.,]\d+)?"), DateAdd(Date(1899, 12, 30), RoundDown(Value(Substitute(t, ",", "."), "en-US"), 0), TimeUnit.Days), IfError(DateValue(t, "es-ES"), IfError(DateValue(t, "en-US"), Blank())))), pPolStartReal: With({t: Trim(Text(r.'Real Pollination start date'))}, If(IsBlank(t) || StartsWith(t, "#"), Blank(), IsMatch(t, "\d{5}([.,]\d+)?"), DateAdd(Date(1899, 12, 30), RoundDown(Value(Substitute(t, ",", "."), "en-US"), 0), TimeUnit.Days), IfError(DateValue(t, "es-ES"), IfError(DateValue(t, "en-US"), Blank())))), pPolEndReal: With({t: Trim(Text(r.'Real Pollination finish date'))}, If(IsBlank(t) || StartsWith(t, "#"), Blank(), IsMatch(t, "\d{5}([.,]\d+)?"), DateAdd(Date(1899, 12, 30), RoundDown(Value(Substitute(t, ",", "."), "en-US"), 0), TimeUnit.Days), IfError(DateValue(t, "es-ES"), IfError(DateValue(t, "en-US"), Blank())))), pAttempts: With({v: r.'Attemps Poll Stat'}, If(IsBlank(Trim(Text(v))), Blank(), IfError(Value(v, "en-US"), IfError(Value(Substitute(Substitute(Substitute(Trim(Text(v)), ",", ""), " pl", ""), "%", ""), "en-US"), Blank())))), pHarvestFirstReal: With({t: Trim(Text(r.'Real first harvest date'))}, If(IsBlank(t) || StartsWith(t, "#"), Blank(), IsMatch(t, "\d{5}([.,]\d+)?"), DateAdd(Date(1899, 12, 30), RoundDown(Value(Substitute(t, ",", "."), "en-US"), 0), TimeUnit.Days), IfError(DateValue(t, "es-ES"), IfError(DateValue(t, "en-US"), Blank())))), pHarvestLastReal: With({t: Trim(Text(r.'Real last harvest date'))}, If(IsBlank(t) || StartsWith(t, "#"), Blank(), IsMatch(t, "\d{5}([.,]\d+)?"), DateAdd(Date(1899, 12, 30), RoundDown(Value(Substitute(t, ",", "."), "en-US"), 0), TimeUnit.Days), IfError(DateValue(t, "es-ES"), IfError(DateValue(t, "en-US"), Blank())))), pCompositeSampling: With({t: Trim(Text(r.'Expected Composite sampling date'))}, If(IsBlank(t) || StartsWith(t, "#"), Blank(), IsMatch(t, "\d{5}([.,]\d+)?"), DateAdd(Date(1899, 12, 30), RoundDown(Value(Substitute(t, ",", "."), "en-US"), 0), TimeUnit.Days), IfError(DateValue(t, "es-ES"), IfError(DateValue(t, "en-US"), Blank())))), pProcessingReal: With({t: Trim(Text(r.'Post Harvesting Start Date'))}, If(IsBlank(t) || StartsWith(t, "#"), Blank(), IsMatch(t, "\d{5}([.,]\d+)?"), DateAdd(Date(1899, 12, 30), RoundDown(Value(Substitute(t, ",", "."), "en-US"), 0), TimeUnit.Days), IfError(DateValue(t, "es-ES"), IfError(DateValue(t, "en-US"), Blank())))), pPostHarvFinish: With({t: Trim(Text(r.'Post Harvesting Finish Date'))}, If(IsBlank(t) || StartsWith(t, "#"), Blank(), IsMatch(t, "\d{5}([.,]\d+)?"), DateAdd(Date(1899, 12, 30), RoundDown(Value(Substitute(t, ",", "."), "en-US"), 0), TimeUnit.Days), IfError(DateValue(t, "es-ES"), IfError(DateValue(t, "en-US"), Blank())))), pFNSC: With({v: r.'Final Stand Count - FNSC'}, If(IsBlank(Trim(Text(v))), Blank(), IfError(Value(v, "en-US"), IfError(Value(Substitute(Substitute(Substitute(Trim(Text(v)), ",", ""), " pl", ""), "%", ""), "en-US"), Blank())))), pMapped: Trim(Text(r.'Mapped')), pFruitCount: With({v: r.'Real FRUIT COUNT'}, If(IsBlank(Trim(Text(v))), Blank(), IfError(Value(v, "en-US"), IfError(Value(Substitute(Substitute(Substitute(Trim(Text(v)), ",", ""), " pl", ""), "%", ""), "en-US"), Blank())))), pFRNUM: Trim(Text(r.'FRNUM')), pPlantsToHarvest: With({v: r.'# de Plantas a Cosechar'}, If(IsBlank(Trim(Text(v))), Blank(), IfError(Value(v, "en-US"), IfError(Value(Substitute(Substitute(Substitute(Trim(Text(v)), ",", ""), " pl", ""), "%", ""), "en-US"), Blank())))), pAreaM2: With({v: r.'Area Total (Mts2)'}, If(IsBlank(Trim(Text(v))), Blank(), IfError(Value(v, "en-US"), IfError(Value(Substitute(Substitute(Substitute(Trim(Text(v)), ",", ""), " pl", ""), "%", ""), "en-US"), Blank())))), pGrSemilla: With({v: r.'Gr. de Semilla'}, If(IsBlank(Trim(Text(v))), Blank(), IfError(Value(v, "en-US"), IfError(Value(Substitute(Substitute(Substitute(Trim(Text(v)), ",", ""), " pl", ""), "%", ""), "en-US"), Blank())))), pSourceSet: Trim(Text(r.'Source set/Factura')), pHARVINS: Trim(Text(r.'HARVINS')), pModulo: Trim(Text(r.'Modulo')), pLinea: Trim(Text(r.'Linea')), pMASSampling: With({t: Trim(Text(r.'MAS Tissue Sampling Date'))}, If(IsBlank(t) || StartsWith(t, "#"), Blank(), IsMatch(t, "\d{5}([.,]\d+)?"), DateAdd(Date(1899, 12, 30), RoundDown(Value(Substitute(t, ",", "."), "en-US"), 0), TimeUnit.Days), IfError(DateValue(t, "es-ES"), IfError(DateValue(t, "en-US"), Blank())))), pMASShipment: With({t: Trim(Text(r.'MAS Shipment date'))}, If(IsBlank(t) || StartsWith(t, "#"), Blank(), IsMatch(t, "\d{5}([.,]\d+)?"), DateAdd(Date(1899, 12, 30), RoundDown(Value(Substitute(t, ",", "."), "en-US"), 0), TimeUnit.Days), IfError(DateValue(t, "es-ES"), IfError(DateValue(t, "en-US"), Blank())))), pMASResults: With({t: Trim(Text(r.'MAS Results Available Date'))}, If(IsBlank(t) || StartsWith(t, "#"), Blank(), IsMatch(t, "\d{5}([.,]\d+)?"), DateAdd(Date(1899, 12, 30), RoundDown(Value(Substitute(t, ",", "."), "en-US"), 0), TimeUnit.Days), IfError(DateValue(t, "es-ES"), IfError(DateValue(t, "en-US"), Blank())))), pMASSelection: With({t: Trim(Text(r.'MAS Selection Date'))}, If(IsBlank(t) || StartsWith(t, "#"), Blank(), IsMatch(t, "\d{5}([.,]\d+)?"), DateAdd(Date(1899, 12, 30), RoundDown(Value(Substitute(t, ",", "."), "en-US"), 0), TimeUnit.Days), IfError(DateValue(t, "es-ES"), IfError(DateValue(t, "en-US"), Blank())))), pHandOff: Trim(Text(r.'Hand Off')), pSowingDateHO: With({t: Trim(Text(r.'Sowing Date HO'))}, If(IsBlank(t) || StartsWith(t, "#"), Blank(), IsMatch(t, "\d{5}([.,]\d+)?"), DateAdd(Date(1899, 12, 30), RoundDown(Value(Substitute(t, ",", "."), "en-US"), 0), TimeUnit.Days), IfError(DateValue(t, "es-ES"), IfError(DateValue(t, "en-US"), Blank())))), pGermcountPct: With({v: r.'Germcount %'}, If(IsBlank(Trim(Text(v))), Blank(), IfError(Value(v, "en-US"), IfError(Value(Substitute(Substitute(Substitute(Trim(Text(v)), ",", ""), " pl", ""), "%", ""), "en-US"), Blank())))), pPIPAA: With({t: Trim(Text(r.'Muestreo PIPAA-MAGA/CPE'))}, If(IsBlank(t) || StartsWith(t, "#"), Blank(), IsMatch(t, "\d{5}([.,]\d+)?"), DateAdd(Date(1899, 12, 30), RoundDown(Value(Substitute(t, ",", "."), "en-US"), 0), TimeUnit.Days), IfError(DateValue(t, "es-ES"), IfError(DateValue(t, "en-US"), Blank())))), pReciboUVG: With({t: Trim(Text(r.'Recibo de resultados de Lab. UVG'))}, If(IsBlank(t) || StartsWith(t, "#"), Blank(), IsMatch(t, "\d{5}([.,]\d+)?"), DateAdd(Date(1899, 12, 30), RoundDown(Value(Substitute(t, ",", "."), "en-US"), 0), TimeUnit.Days), IfError(DateValue(t, "es-ES"), IfError(DateValue(t, "en-US"), Blank())))), pEnvioToBRFV: With({t: Trim(Text(r.'Envío para analisis ToBRFV a semillas'))}, If(IsBlank(t) || StartsWith(t, "#"), Blank(), IsMatch(t, "\d{5}([.,]\d+)?"), DateAdd(Date(1899, 12, 30), RoundDown(Value(Substitute(t, ",", "."), "en-US"), 0), TimeUnit.Days), IfError(DateValue(t, "es-ES"), IfError(DateValue(t, "en-US"), Blank())))), pReciboToBRFV: With({t: Trim(Text(r.'Recibo de resultados ToBRFV de Lab. UVG'))}, If(IsBlank(t) || StartsWith(t, "#"), Blank(), IsMatch(t, "\d{5}([.,]\d+)?"), DateAdd(Date(1899, 12, 30), RoundDown(Value(Substitute(t, ",", "."), "en-US"), 0), TimeUnit.Days), IfError(DateValue(t, "es-ES"), IfError(DateValue(t, "en-US"), Blank())))), pToBRFVResult2: Trim(Text(r.'ToBRFV Result2')), pSPAReal: With({t: Trim(Text(r.'Seed reception date'))}, If(IsBlank(t) || StartsWith(t, "#"), Blank(), IsMatch(t, "\d{5}([.,]\d+)?"), DateAdd(Date(1899, 12, 30), RoundDown(Value(Substitute(t, ",", "."), "en-US"), 0), TimeUnit.Days), IfError(DateValue(t, "es-ES"), IfError(DateValue(t, "en-US"), Blank())))), pSuccesses: With({v: r.'Successes Poll Stat'}, If(IsBlank(Trim(Text(v))), Blank(), IfError(Value(v, "en-US"), IfError(Value(Substitute(Substitute(Substitute(Trim(Text(v)), ",", ""), " pl", ""), "%", ""), "en-US"), Blank())))), pGPS: Trim(Text(r.'GPS')), pGermcountDate: With({t: Trim(Text(r.'GERMCOUNT Date'))}, If(IsBlank(t) || StartsWith(t, "#"), Blank(), IsMatch(t, "\d{5}([.,]\d+)?"), DateAdd(Date(1899, 12, 30), RoundDown(Value(Substitute(t, ",", "."), "en-US"), 0), TimeUnit.Days), IfError(DateValue(t, "es-ES"), IfError(DateValue(t, "en-US"), Blank())))), pNurseFate: Trim(Text(r.'Real NURSE FATE')), pShipTo: Trim(Text(r.'Ship to'))},
+                    {Tabla: "Solanaceas", Key: Upper(Trim(Text(r.'Set Name'))), SetName: Trim(Text(r.'Set Name')), VCR: pVCR, Field: pField, Rank: pRank, Season: pSeason, Crop: pCrop, MCT: pMCT, Program: pProgram, TrialIntent: pTrialIntent, Generation: pGeneration, GenGen: pGenGen, OperationType: pOperationType, PlantsRequired: pPlantsRequired, Nursery: pNursery, Greenhouse: pGreenhouse, PlantsTransplanted: pPlantsTransplanted, PEA: pPEA, EarliestStartDate: pEarliestStartDate, LatestStartDate: pLatestStartDate, SowingPlan: pSowingPlan, SowingMaleReal: pSowingMaleReal, GermPct: pGermPct, TissuePreReal: pTissuePreReal, TransplantReal: pTransplantReal, PolStartReal: pPolStartReal, PolEndReal: pPolEndReal, Attempts: pAttempts, HarvestFirstReal: pHarvestFirstReal, HarvestLastReal: pHarvestLastReal, CompositeSampling: pCompositeSampling, ProcessingReal: pProcessingReal, PostHarvFinish: pPostHarvFinish, FNSC: pFNSC, Mapped: pMapped, FruitCount: pFruitCount, FRNUM: pFRNUM, PlantsToHarvest: pPlantsToHarvest, AreaM2: pAreaM2, GrSemilla: pGrSemilla, SourceSet: pSourceSet, HARVINS: pHARVINS, Modulo: pModulo, Linea: pLinea, MASSampling: pMASSampling, MASShipment: pMASShipment, MASResults: pMASResults, MASSelection: pMASSelection, HandOff: pHandOff, SowingDateHO: pSowingDateHO, GermcountPct: pGermcountPct, PIPAA: pPIPAA, ReciboUVG: pReciboUVG, EnvioToBRFV: pEnvioToBRFV, ReciboToBRFV: pReciboToBRFV, ToBRFVResult2: pToBRFVResult2, SPAReal: pSPAReal, Successes: pSuccesses, GPS: pGPS, GermcountDate: pGermcountDate, NurseFate: pNurseFate, ShipTo: pShipTo, SowingFemReal: If(false, Today()), FPPO: If(false, Today()), Av: If(!IsBlank(Trim(Text(r.'Required plants'))) && IsBlank(pPlantsRequired), "Required plants '" & Trim(Text(r.'Required plants')) & "' not valid · ", "") & If(!IsBlank(Trim(Text(r.'Transplanted plants'))) && IsBlank(pPlantsTransplanted), "Transplanted plants '" & Trim(Text(r.'Transplanted plants')) & "' not valid · ", "") & If(!IsBlank(Trim(Text(r.'Earliest start date'))) && IsBlank(pEarliestStartDate), "Earliest start date '" & Trim(Text(r.'Earliest start date')) & "' not valid · ", "") & If(!IsBlank(Trim(Text(r.'Latest start date'))) && IsBlank(pLatestStartDate), "Latest start date '" & Trim(Text(r.'Latest start date')) & "' not valid · ", "") & If(!IsBlank(Trim(Text(r.'Planned sowing date'))) && IsBlank(pSowingPlan), "Planned sowing date '" & Trim(Text(r.'Planned sowing date')) & "' not valid · ", "") & If(!IsBlank(Trim(Text(r.'Male Sowing Date'))) && IsBlank(pSowingMaleReal), "Male Sowing Date '" & Trim(Text(r.'Male Sowing Date')) & "' not valid · ", "") & If(!IsBlank(Trim(Text(r.'GERM %'))) && IsBlank(pGermPct), "GERM % '" & Trim(Text(r.'GERM %')) & "' not valid · ", "") & If(!IsBlank(Trim(Text(r.'Tissue collection Date'))) && IsBlank(pTissuePreReal), "Tissue collection Date '" & Trim(Text(r.'Tissue collection Date')) & "' not valid · ", "") & If(!IsBlank(Trim(Text(r.'Real transplanting date'))) && IsBlank(pTransplantReal), "Real transplanting date '" & Trim(Text(r.'Real transplanting date')) & "' not valid · ", "") & If(!IsBlank(Trim(Text(r.'Real Pollination start date'))) && IsBlank(pPolStartReal), "Real Pollination start date '" & Trim(Text(r.'Real Pollination start date')) & "' not valid · ", "") & If(!IsBlank(Trim(Text(r.'Real Pollination finish date'))) && IsBlank(pPolEndReal), "Real Pollination finish date '" & Trim(Text(r.'Real Pollination finish date')) & "' not valid · ", "") & If(!IsBlank(Trim(Text(r.'Attemps Poll Stat'))) && IsBlank(pAttempts), "Attemps Poll Stat '" & Trim(Text(r.'Attemps Poll Stat')) & "' not valid · ", "") & If(!IsBlank(Trim(Text(r.'Real first harvest date'))) && IsBlank(pHarvestFirstReal), "Real first harvest date '" & Trim(Text(r.'Real first harvest date')) & "' not valid · ", "") & If(!IsBlank(Trim(Text(r.'Real last harvest date'))) && IsBlank(pHarvestLastReal), "Real last harvest date '" & Trim(Text(r.'Real last harvest date')) & "' not valid · ", "") & If(!IsBlank(Trim(Text(r.'Expected Composite sampling date'))) && IsBlank(pCompositeSampling), "Expected Composite sampling date '" & Trim(Text(r.'Expected Composite sampling date')) & "' not valid · ", "") & If(!IsBlank(Trim(Text(r.'Post Harvesting Start Date'))) && IsBlank(pProcessingReal), "Post Harvesting Start Date '" & Trim(Text(r.'Post Harvesting Start Date')) & "' not valid · ", "") & If(!IsBlank(Trim(Text(r.'Post Harvesting Finish Date'))) && IsBlank(pPostHarvFinish), "Post Harvesting Finish Date '" & Trim(Text(r.'Post Harvesting Finish Date')) & "' not valid · ", "") & If(!IsBlank(Trim(Text(r.'Final Stand Count - FNSC'))) && IsBlank(pFNSC), "Final Stand Count - FNSC '" & Trim(Text(r.'Final Stand Count - FNSC')) & "' not valid · ", "") & If(!IsBlank(Trim(Text(r.'Real FRUIT COUNT'))) && IsBlank(pFruitCount), "Real FRUIT COUNT '" & Trim(Text(r.'Real FRUIT COUNT')) & "' not valid · ", "") & If(!IsBlank(Trim(Text(r.'# de Plantas a Cosechar'))) && IsBlank(pPlantsToHarvest), "# de Plantas a Cosechar '" & Trim(Text(r.'# de Plantas a Cosechar')) & "' not valid · ", "") & If(!IsBlank(Trim(Text(r.'Area Total (Mts2)'))) && IsBlank(pAreaM2), "Area Total (Mts2) '" & Trim(Text(r.'Area Total (Mts2)')) & "' not valid · ", "") & If(!IsBlank(Trim(Text(r.'Gr. de Semilla'))) && IsBlank(pGrSemilla), "Gr. de Semilla '" & Trim(Text(r.'Gr. de Semilla')) & "' not valid · ", "") & If(!IsBlank(Trim(Text(r.'MAS Tissue Sampling Date'))) && IsBlank(pMASSampling), "MAS Tissue Sampling Date '" & Trim(Text(r.'MAS Tissue Sampling Date')) & "' not valid · ", "") & If(!IsBlank(Trim(Text(r.'MAS Shipment date'))) && IsBlank(pMASShipment), "MAS Shipment date '" & Trim(Text(r.'MAS Shipment date')) & "' not valid · ", "") & If(!IsBlank(Trim(Text(r.'MAS Results Available Date'))) && IsBlank(pMASResults), "MAS Results Available Date '" & Trim(Text(r.'MAS Results Available Date')) & "' not valid · ", "") & If(!IsBlank(Trim(Text(r.'MAS Selection Date'))) && IsBlank(pMASSelection), "MAS Selection Date '" & Trim(Text(r.'MAS Selection Date')) & "' not valid · ", "") & If(!IsBlank(Trim(Text(r.'Sowing Date HO'))) && IsBlank(pSowingDateHO), "Sowing Date HO '" & Trim(Text(r.'Sowing Date HO')) & "' not valid · ", "") & If(!IsBlank(Trim(Text(r.'Germcount %'))) && IsBlank(pGermcountPct), "Germcount % '" & Trim(Text(r.'Germcount %')) & "' not valid · ", "") & If(!IsBlank(Trim(Text(r.'Muestreo PIPAA-MAGA/CPE'))) && IsBlank(pPIPAA), "Muestreo PIPAA-MAGA/CPE '" & Trim(Text(r.'Muestreo PIPAA-MAGA/CPE')) & "' not valid · ", "") & If(!IsBlank(Trim(Text(r.'Recibo de resultados de Lab. UVG'))) && IsBlank(pReciboUVG), "Recibo de resultados de Lab. UVG '" & Trim(Text(r.'Recibo de resultados de Lab. UVG')) & "' not valid · ", "") & If(!IsBlank(Trim(Text(r.'Envío para analisis ToBRFV a semillas'))) && IsBlank(pEnvioToBRFV), "Envío para analisis ToBRFV a semillas '" & Trim(Text(r.'Envío para analisis ToBRFV a semillas')) & "' not valid · ", "") & If(!IsBlank(Trim(Text(r.'Recibo de resultados ToBRFV de Lab. UVG'))) && IsBlank(pReciboToBRFV), "Recibo de resultados ToBRFV de Lab. UVG '" & Trim(Text(r.'Recibo de resultados ToBRFV de Lab. UVG')) & "' not valid · ", "") & If(!IsBlank(Trim(Text(r.'Seed reception date'))) && IsBlank(pSPAReal), "Seed reception date '" & Trim(Text(r.'Seed reception date')) & "' not valid · ", "") & If(!IsBlank(Trim(Text(r.'Successes Poll Stat'))) && IsBlank(pSuccesses), "Successes Poll Stat '" & Trim(Text(r.'Successes Poll Stat')) & "' not valid · ", "") & If(!IsBlank(Trim(Text(r.'GERMCOUNT Date'))) && IsBlank(pGermcountDate), "GERMCOUNT Date '" & Trim(Text(r.'GERMCOUNT Date')) & "' not valid · ", "")}))));
+        If(varImpCuc, Collect(colImpIn, ForAll(Filter(tblCucurbitaceas, !IsBlank(Trim(Text('Set Name')))) As r,
+                With({pVCR: With({t: Trim(Text(r.'VCR ID'))}, If(IsBlank(t), "", IfError(Text(Value(Substitute(t, ",", ""), "en-US"), "0"), t))), pField: Trim(Text(r.'Field')), pRank: Trim(Text(r.'Rank')), pSeason: Trim(Text(r.'Season')), pCrop: With({t: Trim(Text(r.'Crop'))}, Switch(Lower(t), "tomate", "Tomato", "tomato", "Tomato", "chile", "Pepper", "pimiento", "Pepper", "pepper", "Pepper", "pepino", "Cucumber", "cucumber", "Cucumber", "melon", "Melon", "melón", "Melon", "sandia", "Watermelon", "sandía", "Watermelon", "watermelon", "Watermelon", t)), pProgram: Trim(Text(r.'FTS Program')), pTrialIntent: Trim(Text(r.'Trial intent')), pGeneration: Trim(Text(r.'Generation')), pGenGen: Trim(Text(r.'Gen>>Gen')), pOperationType: Trim(Text(r.'Operation type')), pPlantsRequired: With({v: r.'Required plants'}, If(IsBlank(Trim(Text(v))), Blank(), IfError(Value(v, "en-US"), IfError(Value(Substitute(Substitute(Substitute(Trim(Text(v)), ",", ""), " pl", ""), "%", ""), "en-US"), Blank())))), pNursery: Trim(Text(r.'Nursery')), pGreenhouse: Trim(Text(r.'Greenhouse')), pPlantsTransplanted: With({v: r.'Transplanted plants'}, If(IsBlank(Trim(Text(v))), Blank(), IfError(Value(v, "en-US"), IfError(Value(Substitute(Substitute(Substitute(Trim(Text(v)), ",", ""), " pl", ""), "%", ""), "en-US"), Blank())))), pPEA: Trim(Text(r.'PEA Responsible')), pEarliestStartDate: With({t: Trim(Text(r.'Earliest start date'))}, If(IsBlank(t) || StartsWith(t, "#"), Blank(), IsMatch(t, "\d{5}([.,]\d+)?"), DateAdd(Date(1899, 12, 30), RoundDown(Value(Substitute(t, ",", "."), "en-US"), 0), TimeUnit.Days), IfError(DateValue(t, "es-ES"), IfError(DateValue(t, "en-US"), Blank())))), pLatestStartDate: With({t: Trim(Text(r.'Latest start date'))}, If(IsBlank(t) || StartsWith(t, "#"), Blank(), IsMatch(t, "\d{5}([.,]\d+)?"), DateAdd(Date(1899, 12, 30), RoundDown(Value(Substitute(t, ",", "."), "en-US"), 0), TimeUnit.Days), IfError(DateValue(t, "es-ES"), IfError(DateValue(t, "en-US"), Blank())))), pSowingPlan: With({t: Trim(Text(r.'Planned sowing date'))}, If(IsBlank(t) || StartsWith(t, "#"), Blank(), IsMatch(t, "\d{5}([.,]\d+)?"), DateAdd(Date(1899, 12, 30), RoundDown(Value(Substitute(t, ",", "."), "en-US"), 0), TimeUnit.Days), IfError(DateValue(t, "es-ES"), IfError(DateValue(t, "en-US"), Blank())))), pSowingMaleReal: With({t: Trim(Text(r.'Male Sowing Date'))}, If(IsBlank(t) || StartsWith(t, "#"), Blank(), IsMatch(t, "\d{5}([.,]\d+)?"), DateAdd(Date(1899, 12, 30), RoundDown(Value(Substitute(t, ",", "."), "en-US"), 0), TimeUnit.Days), IfError(DateValue(t, "es-ES"), IfError(DateValue(t, "en-US"), Blank())))), pSowingFemReal: With({t: Trim(Text(r.'Female Sowing Date'))}, If(IsBlank(t) || StartsWith(t, "#"), Blank(), IsMatch(t, "\d{5}([.,]\d+)?"), DateAdd(Date(1899, 12, 30), RoundDown(Value(Substitute(t, ",", "."), "en-US"), 0), TimeUnit.Days), IfError(DateValue(t, "es-ES"), IfError(DateValue(t, "en-US"), Blank())))), pGermPct: With({v: r.'GERM %'}, If(IsBlank(Trim(Text(v))), Blank(), IfError(Value(v, "en-US"), IfError(Value(Substitute(Substitute(Substitute(Trim(Text(v)), ",", ""), " pl", ""), "%", ""), "en-US"), Blank())))), pTissuePreReal: With({t: Trim(Text(r.'Tissue collection Date'))}, If(IsBlank(t) || StartsWith(t, "#"), Blank(), IsMatch(t, "\d{5}([.,]\d+)?"), DateAdd(Date(1899, 12, 30), RoundDown(Value(Substitute(t, ",", "."), "en-US"), 0), TimeUnit.Days), IfError(DateValue(t, "es-ES"), IfError(DateValue(t, "en-US"), Blank())))), pTransplantReal: With({t: Trim(Text(r.'Real transplanting date'))}, If(IsBlank(t) || StartsWith(t, "#"), Blank(), IsMatch(t, "\d{5}([.,]\d+)?"), DateAdd(Date(1899, 12, 30), RoundDown(Value(Substitute(t, ",", "."), "en-US"), 0), TimeUnit.Days), IfError(DateValue(t, "es-ES"), IfError(DateValue(t, "en-US"), Blank())))), pPolStartReal: With({t: Trim(Text(r.'Real Pollination start date'))}, If(IsBlank(t) || StartsWith(t, "#"), Blank(), IsMatch(t, "\d{5}([.,]\d+)?"), DateAdd(Date(1899, 12, 30), RoundDown(Value(Substitute(t, ",", "."), "en-US"), 0), TimeUnit.Days), IfError(DateValue(t, "es-ES"), IfError(DateValue(t, "en-US"), Blank())))), pPolEndReal: With({t: Trim(Text(r.'Real Pollination finish date'))}, If(IsBlank(t) || StartsWith(t, "#"), Blank(), IsMatch(t, "\d{5}([.,]\d+)?"), DateAdd(Date(1899, 12, 30), RoundDown(Value(Substitute(t, ",", "."), "en-US"), 0), TimeUnit.Days), IfError(DateValue(t, "es-ES"), IfError(DateValue(t, "en-US"), Blank())))), pAttempts: With({v: r.'Attemps Poll Stat'}, If(IsBlank(Trim(Text(v))), Blank(), IfError(Value(v, "en-US"), IfError(Value(Substitute(Substitute(Substitute(Trim(Text(v)), ",", ""), " pl", ""), "%", ""), "en-US"), Blank())))), pHarvestFirstReal: With({t: Trim(Text(r.'Real first harvest date'))}, If(IsBlank(t) || StartsWith(t, "#"), Blank(), IsMatch(t, "\d{5}([.,]\d+)?"), DateAdd(Date(1899, 12, 30), RoundDown(Value(Substitute(t, ",", "."), "en-US"), 0), TimeUnit.Days), IfError(DateValue(t, "es-ES"), IfError(DateValue(t, "en-US"), Blank())))), pHarvestLastReal: With({t: Trim(Text(r.'Real last harvest date'))}, If(IsBlank(t) || StartsWith(t, "#"), Blank(), IsMatch(t, "\d{5}([.,]\d+)?"), DateAdd(Date(1899, 12, 30), RoundDown(Value(Substitute(t, ",", "."), "en-US"), 0), TimeUnit.Days), IfError(DateValue(t, "es-ES"), IfError(DateValue(t, "en-US"), Blank())))), pCompositeSampling: With({t: Trim(Text(r.'Expected Composite sampling date'))}, If(IsBlank(t) || StartsWith(t, "#"), Blank(), IsMatch(t, "\d{5}([.,]\d+)?"), DateAdd(Date(1899, 12, 30), RoundDown(Value(Substitute(t, ",", "."), "en-US"), 0), TimeUnit.Days), IfError(DateValue(t, "es-ES"), IfError(DateValue(t, "en-US"), Blank())))), pProcessingReal: With({t: Trim(Text(r.'Post Harvesting Start Date'))}, If(IsBlank(t) || StartsWith(t, "#"), Blank(), IsMatch(t, "\d{5}([.,]\d+)?"), DateAdd(Date(1899, 12, 30), RoundDown(Value(Substitute(t, ",", "."), "en-US"), 0), TimeUnit.Days), IfError(DateValue(t, "es-ES"), IfError(DateValue(t, "en-US"), Blank())))), pPostHarvFinish: With({t: Trim(Text(r.'Post Harvesting Finish Date'))}, If(IsBlank(t) || StartsWith(t, "#"), Blank(), IsMatch(t, "\d{5}([.,]\d+)?"), DateAdd(Date(1899, 12, 30), RoundDown(Value(Substitute(t, ",", "."), "en-US"), 0), TimeUnit.Days), IfError(DateValue(t, "es-ES"), IfError(DateValue(t, "en-US"), Blank())))), pFNSC: With({v: r.'Final Stand Count - FNSC'}, If(IsBlank(Trim(Text(v))), Blank(), IfError(Value(v, "en-US"), IfError(Value(Substitute(Substitute(Substitute(Trim(Text(v)), ",", ""), " pl", ""), "%", ""), "en-US"), Blank())))), pMapped: Trim(Text(r.'Mapped')), pFruitCount: With({v: r.'Real FRUIT COUNT'}, If(IsBlank(Trim(Text(v))), Blank(), IfError(Value(v, "en-US"), IfError(Value(Substitute(Substitute(Substitute(Trim(Text(v)), ",", ""), " pl", ""), "%", ""), "en-US"), Blank())))), pFRNUM: Trim(Text(r.'FRNUM')), pPlantsToHarvest: With({v: r.'# de Plantas a Cosechar'}, If(IsBlank(Trim(Text(v))), Blank(), IfError(Value(v, "en-US"), IfError(Value(Substitute(Substitute(Substitute(Trim(Text(v)), ",", ""), " pl", ""), "%", ""), "en-US"), Blank())))), pAreaM2: With({v: r.'Area Total (Mts2)'}, If(IsBlank(Trim(Text(v))), Blank(), IfError(Value(v, "en-US"), IfError(Value(Substitute(Substitute(Substitute(Trim(Text(v)), ",", ""), " pl", ""), "%", ""), "en-US"), Blank())))), pGrSemilla: With({v: r.'Gr. de Semilla'}, If(IsBlank(Trim(Text(v))), Blank(), IfError(Value(v, "en-US"), IfError(Value(Substitute(Substitute(Substitute(Trim(Text(v)), ",", ""), " pl", ""), "%", ""), "en-US"), Blank())))), pSourceSet: Trim(Text(r.'Source set/Factura')), pHARVINS: Trim(Text(r.'HARVINS')), pModulo: Trim(Text(r.'Modulo')), pLinea: Trim(Text(r.'Linea')), pMASSampling: With({t: Trim(Text(r.'MAS Tissue Sampling Date'))}, If(IsBlank(t) || StartsWith(t, "#"), Blank(), IsMatch(t, "\d{5}([.,]\d+)?"), DateAdd(Date(1899, 12, 30), RoundDown(Value(Substitute(t, ",", "."), "en-US"), 0), TimeUnit.Days), IfError(DateValue(t, "es-ES"), IfError(DateValue(t, "en-US"), Blank())))), pMASShipment: With({t: Trim(Text(r.'MAS Shipment date'))}, If(IsBlank(t) || StartsWith(t, "#"), Blank(), IsMatch(t, "\d{5}([.,]\d+)?"), DateAdd(Date(1899, 12, 30), RoundDown(Value(Substitute(t, ",", "."), "en-US"), 0), TimeUnit.Days), IfError(DateValue(t, "es-ES"), IfError(DateValue(t, "en-US"), Blank())))), pMASResults: With({t: Trim(Text(r.'MAS Results Available Date'))}, If(IsBlank(t) || StartsWith(t, "#"), Blank(), IsMatch(t, "\d{5}([.,]\d+)?"), DateAdd(Date(1899, 12, 30), RoundDown(Value(Substitute(t, ",", "."), "en-US"), 0), TimeUnit.Days), IfError(DateValue(t, "es-ES"), IfError(DateValue(t, "en-US"), Blank())))), pMASSelection: With({t: Trim(Text(r.'MAS Selection Date'))}, If(IsBlank(t) || StartsWith(t, "#"), Blank(), IsMatch(t, "\d{5}([.,]\d+)?"), DateAdd(Date(1899, 12, 30), RoundDown(Value(Substitute(t, ",", "."), "en-US"), 0), TimeUnit.Days), IfError(DateValue(t, "es-ES"), IfError(DateValue(t, "en-US"), Blank())))), pHandOff: Trim(Text(r.'Hand Off')), pSowingDateHO: With({t: Trim(Text(r.'Sowing Date HO'))}, If(IsBlank(t) || StartsWith(t, "#"), Blank(), IsMatch(t, "\d{5}([.,]\d+)?"), DateAdd(Date(1899, 12, 30), RoundDown(Value(Substitute(t, ",", "."), "en-US"), 0), TimeUnit.Days), IfError(DateValue(t, "es-ES"), IfError(DateValue(t, "en-US"), Blank())))), pGermcountPct: With({v: r.'Germcount %'}, If(IsBlank(Trim(Text(v))), Blank(), IfError(Value(v, "en-US"), IfError(Value(Substitute(Substitute(Substitute(Trim(Text(v)), ",", ""), " pl", ""), "%", ""), "en-US"), Blank())))), pFPPO: With({t: Trim(Text(r.'Inspección plantas madre (FPPO)'))}, If(IsBlank(t) || StartsWith(t, "#"), Blank(), IsMatch(t, "\d{5}([.,]\d+)?"), DateAdd(Date(1899, 12, 30), RoundDown(Value(Substitute(t, ",", "."), "en-US"), 0), TimeUnit.Days), IfError(DateValue(t, "es-ES"), IfError(DateValue(t, "en-US"), Blank())))), pSPAReal: With({t: Trim(Text(r.'Seed reception date'))}, If(IsBlank(t) || StartsWith(t, "#"), Blank(), IsMatch(t, "\d{5}([.,]\d+)?"), DateAdd(Date(1899, 12, 30), RoundDown(Value(Substitute(t, ",", "."), "en-US"), 0), TimeUnit.Days), IfError(DateValue(t, "es-ES"), IfError(DateValue(t, "en-US"), Blank())))), pSuccesses: With({v: r.'Successes Poll Stat'}, If(IsBlank(Trim(Text(v))), Blank(), IfError(Value(v, "en-US"), IfError(Value(Substitute(Substitute(Substitute(Trim(Text(v)), ",", ""), " pl", ""), "%", ""), "en-US"), Blank())))), pGPS: Trim(Text(r.'GPS')), pGermcountDate: With({t: Trim(Text(r.'GERMCOUNT Date'))}, If(IsBlank(t) || StartsWith(t, "#"), Blank(), IsMatch(t, "\d{5}([.,]\d+)?"), DateAdd(Date(1899, 12, 30), RoundDown(Value(Substitute(t, ",", "."), "en-US"), 0), TimeUnit.Days), IfError(DateValue(t, "es-ES"), IfError(DateValue(t, "en-US"), Blank())))), pNurseFate: Trim(Text(r.'Real NURSE FATE')), pShipTo: Trim(Text(r.'Ship to'))},
+                    {Tabla: "Cucurbitaceas", Key: Upper(Trim(Text(r.'Set Name'))), SetName: Trim(Text(r.'Set Name')), VCR: pVCR, Field: pField, Rank: pRank, Season: pSeason, Crop: pCrop, Program: pProgram, TrialIntent: pTrialIntent, Generation: pGeneration, GenGen: pGenGen, OperationType: pOperationType, PlantsRequired: pPlantsRequired, Nursery: pNursery, Greenhouse: pGreenhouse, PlantsTransplanted: pPlantsTransplanted, PEA: pPEA, EarliestStartDate: pEarliestStartDate, LatestStartDate: pLatestStartDate, SowingPlan: pSowingPlan, SowingMaleReal: pSowingMaleReal, SowingFemReal: pSowingFemReal, GermPct: pGermPct, TissuePreReal: pTissuePreReal, TransplantReal: pTransplantReal, PolStartReal: pPolStartReal, PolEndReal: pPolEndReal, Attempts: pAttempts, HarvestFirstReal: pHarvestFirstReal, HarvestLastReal: pHarvestLastReal, CompositeSampling: pCompositeSampling, ProcessingReal: pProcessingReal, PostHarvFinish: pPostHarvFinish, FNSC: pFNSC, Mapped: pMapped, FruitCount: pFruitCount, FRNUM: pFRNUM, PlantsToHarvest: pPlantsToHarvest, AreaM2: pAreaM2, GrSemilla: pGrSemilla, SourceSet: pSourceSet, HARVINS: pHARVINS, Modulo: pModulo, Linea: pLinea, MASSampling: pMASSampling, MASShipment: pMASShipment, MASResults: pMASResults, MASSelection: pMASSelection, HandOff: pHandOff, SowingDateHO: pSowingDateHO, GermcountPct: pGermcountPct, FPPO: pFPPO, SPAReal: pSPAReal, Successes: pSuccesses, GPS: pGPS, GermcountDate: pGermcountDate, NurseFate: pNurseFate, ShipTo: pShipTo, MCT: "", PIPAA: If(false, Today()), ReciboUVG: If(false, Today()), EnvioToBRFV: If(false, Today()), ReciboToBRFV: If(false, Today()), ToBRFVResult2: "", Av: If(!IsBlank(Trim(Text(r.'Required plants'))) && IsBlank(pPlantsRequired), "Required plants '" & Trim(Text(r.'Required plants')) & "' not valid · ", "") & If(!IsBlank(Trim(Text(r.'Transplanted plants'))) && IsBlank(pPlantsTransplanted), "Transplanted plants '" & Trim(Text(r.'Transplanted plants')) & "' not valid · ", "") & If(!IsBlank(Trim(Text(r.'Earliest start date'))) && IsBlank(pEarliestStartDate), "Earliest start date '" & Trim(Text(r.'Earliest start date')) & "' not valid · ", "") & If(!IsBlank(Trim(Text(r.'Latest start date'))) && IsBlank(pLatestStartDate), "Latest start date '" & Trim(Text(r.'Latest start date')) & "' not valid · ", "") & If(!IsBlank(Trim(Text(r.'Planned sowing date'))) && IsBlank(pSowingPlan), "Planned sowing date '" & Trim(Text(r.'Planned sowing date')) & "' not valid · ", "") & If(!IsBlank(Trim(Text(r.'Male Sowing Date'))) && IsBlank(pSowingMaleReal), "Male Sowing Date '" & Trim(Text(r.'Male Sowing Date')) & "' not valid · ", "") & If(!IsBlank(Trim(Text(r.'Female Sowing Date'))) && IsBlank(pSowingFemReal), "Female Sowing Date '" & Trim(Text(r.'Female Sowing Date')) & "' not valid · ", "") & If(!IsBlank(Trim(Text(r.'GERM %'))) && IsBlank(pGermPct), "GERM % '" & Trim(Text(r.'GERM %')) & "' not valid · ", "") & If(!IsBlank(Trim(Text(r.'Tissue collection Date'))) && IsBlank(pTissuePreReal), "Tissue collection Date '" & Trim(Text(r.'Tissue collection Date')) & "' not valid · ", "") & If(!IsBlank(Trim(Text(r.'Real transplanting date'))) && IsBlank(pTransplantReal), "Real transplanting date '" & Trim(Text(r.'Real transplanting date')) & "' not valid · ", "") & If(!IsBlank(Trim(Text(r.'Real Pollination start date'))) && IsBlank(pPolStartReal), "Real Pollination start date '" & Trim(Text(r.'Real Pollination start date')) & "' not valid · ", "") & If(!IsBlank(Trim(Text(r.'Real Pollination finish date'))) && IsBlank(pPolEndReal), "Real Pollination finish date '" & Trim(Text(r.'Real Pollination finish date')) & "' not valid · ", "") & If(!IsBlank(Trim(Text(r.'Attemps Poll Stat'))) && IsBlank(pAttempts), "Attemps Poll Stat '" & Trim(Text(r.'Attemps Poll Stat')) & "' not valid · ", "") & If(!IsBlank(Trim(Text(r.'Real first harvest date'))) && IsBlank(pHarvestFirstReal), "Real first harvest date '" & Trim(Text(r.'Real first harvest date')) & "' not valid · ", "") & If(!IsBlank(Trim(Text(r.'Real last harvest date'))) && IsBlank(pHarvestLastReal), "Real last harvest date '" & Trim(Text(r.'Real last harvest date')) & "' not valid · ", "") & If(!IsBlank(Trim(Text(r.'Expected Composite sampling date'))) && IsBlank(pCompositeSampling), "Expected Composite sampling date '" & Trim(Text(r.'Expected Composite sampling date')) & "' not valid · ", "") & If(!IsBlank(Trim(Text(r.'Post Harvesting Start Date'))) && IsBlank(pProcessingReal), "Post Harvesting Start Date '" & Trim(Text(r.'Post Harvesting Start Date')) & "' not valid · ", "") & If(!IsBlank(Trim(Text(r.'Post Harvesting Finish Date'))) && IsBlank(pPostHarvFinish), "Post Harvesting Finish Date '" & Trim(Text(r.'Post Harvesting Finish Date')) & "' not valid · ", "") & If(!IsBlank(Trim(Text(r.'Final Stand Count - FNSC'))) && IsBlank(pFNSC), "Final Stand Count - FNSC '" & Trim(Text(r.'Final Stand Count - FNSC')) & "' not valid · ", "") & If(!IsBlank(Trim(Text(r.'Real FRUIT COUNT'))) && IsBlank(pFruitCount), "Real FRUIT COUNT '" & Trim(Text(r.'Real FRUIT COUNT')) & "' not valid · ", "") & If(!IsBlank(Trim(Text(r.'# de Plantas a Cosechar'))) && IsBlank(pPlantsToHarvest), "# de Plantas a Cosechar '" & Trim(Text(r.'# de Plantas a Cosechar')) & "' not valid · ", "") & If(!IsBlank(Trim(Text(r.'Area Total (Mts2)'))) && IsBlank(pAreaM2), "Area Total (Mts2) '" & Trim(Text(r.'Area Total (Mts2)')) & "' not valid · ", "") & If(!IsBlank(Trim(Text(r.'Gr. de Semilla'))) && IsBlank(pGrSemilla), "Gr. de Semilla '" & Trim(Text(r.'Gr. de Semilla')) & "' not valid · ", "") & If(!IsBlank(Trim(Text(r.'MAS Tissue Sampling Date'))) && IsBlank(pMASSampling), "MAS Tissue Sampling Date '" & Trim(Text(r.'MAS Tissue Sampling Date')) & "' not valid · ", "") & If(!IsBlank(Trim(Text(r.'MAS Shipment date'))) && IsBlank(pMASShipment), "MAS Shipment date '" & Trim(Text(r.'MAS Shipment date')) & "' not valid · ", "") & If(!IsBlank(Trim(Text(r.'MAS Results Available Date'))) && IsBlank(pMASResults), "MAS Results Available Date '" & Trim(Text(r.'MAS Results Available Date')) & "' not valid · ", "") & If(!IsBlank(Trim(Text(r.'MAS Selection Date'))) && IsBlank(pMASSelection), "MAS Selection Date '" & Trim(Text(r.'MAS Selection Date')) & "' not valid · ", "") & If(!IsBlank(Trim(Text(r.'Sowing Date HO'))) && IsBlank(pSowingDateHO), "Sowing Date HO '" & Trim(Text(r.'Sowing Date HO')) & "' not valid · ", "") & If(!IsBlank(Trim(Text(r.'Germcount %'))) && IsBlank(pGermcountPct), "Germcount % '" & Trim(Text(r.'Germcount %')) & "' not valid · ", "") & If(!IsBlank(Trim(Text(r.'Inspección plantas madre (FPPO)'))) && IsBlank(pFPPO), "Inspección plantas madre (FPPO) '" & Trim(Text(r.'Inspección plantas madre (FPPO)')) & "' not valid · ", "") & If(!IsBlank(Trim(Text(r.'Seed reception date'))) && IsBlank(pSPAReal), "Seed reception date '" & Trim(Text(r.'Seed reception date')) & "' not valid · ", "") & If(!IsBlank(Trim(Text(r.'Successes Poll Stat'))) && IsBlank(pSuccesses), "Successes Poll Stat '" & Trim(Text(r.'Successes Poll Stat')) & "' not valid · ", "") & If(!IsBlank(Trim(Text(r.'GERMCOUNT Date'))) && IsBlank(pGermcountDate), "GERMCOUNT Date '" & Trim(Text(r.'GERMCOUNT Date')) & "' not valid · ", "")}))));
+        Set(varImpVacias, If(varImpSol, CountRows(tblSolanaceas), 0) + If(varImpCuc, CountRows(tblCucurbitaceas), 0) - CountRows(colImpIn));
+        Set(varMsgCarga, "Comparing with DATASUMMARY1…");
+        ClearCollect(colImpRes,
+            ForAll(colImpIn As x,
+                With({o: LookUp(colDS, Upper(Trim(Coalesce(Key, SetName))) = x.Key), dup: CountRows(Filter(colImpIn, Key = x.Key)) > 1},
+                With({oo: If(IsBlank(o.ID), LookUp(DATASUMMARY1, Key = x.Key), o)},
+                With({ch: Concat(Filter(Table({F: "VCR", O: Coalesce(oo.VCR, ""), N: x.VCR}, {F: "Field", O: Coalesce(oo.Field, ""), N: x.Field}, {F: "Rank", O: Coalesce(oo.Rank, ""), N: x.Rank}, {F: "Season", O: Coalesce(oo.Season, ""), N: x.Season}, {F: "Crop", O: Coalesce(oo.Crop.Value, ""), N: x.Crop}, {F: "MCT", O: Coalesce(oo.MCT.Value, ""), N: x.MCT}, {F: "Program", O: Coalesce(oo.Program.Value, ""), N: x.Program}, {F: "TrialIntent", O: Coalesce(oo.TrialIntent.Value, ""), N: x.TrialIntent}, {F: "Generation", O: Coalesce(oo.Generation.Value, ""), N: x.Generation}, {F: "GenGen", O: Coalesce(oo.GenGen, ""), N: x.GenGen}, {F: "OperationType", O: Coalesce(oo.OperationType.Value, ""), N: x.OperationType}, {F: "PlantsRequired", O: If(IsBlank(oo.PlantsRequired), "", Text(oo.PlantsRequired)), N: If(IsBlank(x.PlantsRequired), "", Text(x.PlantsRequired))}, {F: "Nursery", O: Coalesce(oo.Nursery, ""), N: x.Nursery}, {F: "Greenhouse", O: Coalesce(oo.Greenhouse, ""), N: x.Greenhouse}, {F: "PlantsTransplanted", O: If(IsBlank(oo.PlantsTransplanted), "", Text(oo.PlantsTransplanted)), N: If(IsBlank(x.PlantsTransplanted), "", Text(x.PlantsTransplanted))}, {F: "PEA", O: Coalesce(oo.PEA, ""), N: x.PEA}, {F: "EarliestStartDate", O: If(IsBlank(oo.EarliestStartDate), "", Text(oo.EarliestStartDate, "dd/mm/yyyy")), N: If(IsBlank(x.EarliestStartDate), "", Text(x.EarliestStartDate, "dd/mm/yyyy"))}, {F: "LatestStartDate", O: If(IsBlank(oo.LatestStartDate), "", Text(oo.LatestStartDate, "dd/mm/yyyy")), N: If(IsBlank(x.LatestStartDate), "", Text(x.LatestStartDate, "dd/mm/yyyy"))}, {F: "SowingPlan", O: If(IsBlank(oo.SowingPlan), "", Text(oo.SowingPlan, "dd/mm/yyyy")), N: If(IsBlank(x.SowingPlan), "", Text(x.SowingPlan, "dd/mm/yyyy"))}, {F: "SowingMaleReal", O: If(IsBlank(oo.SowingMaleReal), "", Text(oo.SowingMaleReal, "dd/mm/yyyy")), N: If(IsBlank(x.SowingMaleReal), "", Text(x.SowingMaleReal, "dd/mm/yyyy"))}, {F: "SowingFemReal", O: If(IsBlank(oo.SowingFemReal), "", Text(oo.SowingFemReal, "dd/mm/yyyy")), N: If(IsBlank(x.SowingFemReal), "", Text(x.SowingFemReal, "dd/mm/yyyy"))}, {F: "GermPct", O: If(IsBlank(oo.GermPct), "", Text(oo.GermPct)), N: If(IsBlank(x.GermPct), "", Text(x.GermPct))}, {F: "TissuePreReal", O: If(IsBlank(oo.TissuePreReal), "", Text(oo.TissuePreReal, "dd/mm/yyyy")), N: If(IsBlank(x.TissuePreReal), "", Text(x.TissuePreReal, "dd/mm/yyyy"))}, {F: "TransplantReal", O: If(IsBlank(oo.TransplantReal), "", Text(oo.TransplantReal, "dd/mm/yyyy")), N: If(IsBlank(x.TransplantReal), "", Text(x.TransplantReal, "dd/mm/yyyy"))}, {F: "PolStartReal", O: If(IsBlank(oo.PolStartReal), "", Text(oo.PolStartReal, "dd/mm/yyyy")), N: If(IsBlank(x.PolStartReal), "", Text(x.PolStartReal, "dd/mm/yyyy"))}, {F: "PolEndReal", O: If(IsBlank(oo.PolEndReal), "", Text(oo.PolEndReal, "dd/mm/yyyy")), N: If(IsBlank(x.PolEndReal), "", Text(x.PolEndReal, "dd/mm/yyyy"))}, {F: "Attempts", O: If(IsBlank(oo.Attempts), "", Text(oo.Attempts)), N: If(IsBlank(x.Attempts), "", Text(x.Attempts))}, {F: "HarvestFirstReal", O: If(IsBlank(oo.HarvestFirstReal), "", Text(oo.HarvestFirstReal, "dd/mm/yyyy")), N: If(IsBlank(x.HarvestFirstReal), "", Text(x.HarvestFirstReal, "dd/mm/yyyy"))}, {F: "HarvestLastReal", O: If(IsBlank(oo.HarvestLastReal), "", Text(oo.HarvestLastReal, "dd/mm/yyyy")), N: If(IsBlank(x.HarvestLastReal), "", Text(x.HarvestLastReal, "dd/mm/yyyy"))}, {F: "CompositeSampling", O: If(IsBlank(oo.CompositeSampling), "", Text(oo.CompositeSampling, "dd/mm/yyyy")), N: If(IsBlank(x.CompositeSampling), "", Text(x.CompositeSampling, "dd/mm/yyyy"))}, {F: "ProcessingReal", O: If(IsBlank(oo.ProcessingReal), "", Text(oo.ProcessingReal, "dd/mm/yyyy")), N: If(IsBlank(x.ProcessingReal), "", Text(x.ProcessingReal, "dd/mm/yyyy"))}, {F: "PostHarvFinish", O: If(IsBlank(oo.PostHarvFinish), "", Text(oo.PostHarvFinish, "dd/mm/yyyy")), N: If(IsBlank(x.PostHarvFinish), "", Text(x.PostHarvFinish, "dd/mm/yyyy"))}, {F: "FNSC", O: If(IsBlank(oo.FNSC), "", Text(oo.FNSC)), N: If(IsBlank(x.FNSC), "", Text(x.FNSC))}, {F: "Mapped", O: Coalesce(oo.Mapped.Value, ""), N: x.Mapped}, {F: "FruitCount", O: If(IsBlank(oo.FruitCount), "", Text(oo.FruitCount)), N: If(IsBlank(x.FruitCount), "", Text(x.FruitCount))}, {F: "FRNUM", O: Coalesce(oo.FRNUM, ""), N: x.FRNUM}, {F: "PlantsToHarvest", O: If(IsBlank(oo.PlantsToHarvest), "", Text(oo.PlantsToHarvest)), N: If(IsBlank(x.PlantsToHarvest), "", Text(x.PlantsToHarvest))}, {F: "AreaM2", O: If(IsBlank(oo.AreaM2), "", Text(oo.AreaM2)), N: If(IsBlank(x.AreaM2), "", Text(x.AreaM2))}, {F: "GrSemilla", O: If(IsBlank(oo.GrSemilla), "", Text(oo.GrSemilla)), N: If(IsBlank(x.GrSemilla), "", Text(x.GrSemilla))}, {F: "SourceSet", O: Coalesce(oo.SourceSet, ""), N: x.SourceSet}, {F: "HARVINS", O: Coalesce(oo.HARVINS, ""), N: x.HARVINS}, {F: "Modulo", O: Coalesce(oo.Modulo, ""), N: x.Modulo}, {F: "Linea", O: Coalesce(oo.Linea, ""), N: x.Linea}, {F: "MASSampling", O: If(IsBlank(oo.MASSampling), "", Text(oo.MASSampling, "dd/mm/yyyy")), N: If(IsBlank(x.MASSampling), "", Text(x.MASSampling, "dd/mm/yyyy"))}, {F: "MASShipment", O: If(IsBlank(oo.MASShipment), "", Text(oo.MASShipment, "dd/mm/yyyy")), N: If(IsBlank(x.MASShipment), "", Text(x.MASShipment, "dd/mm/yyyy"))}, {F: "MASResults", O: If(IsBlank(oo.MASResults), "", Text(oo.MASResults, "dd/mm/yyyy")), N: If(IsBlank(x.MASResults), "", Text(x.MASResults, "dd/mm/yyyy"))}, {F: "MASSelection", O: If(IsBlank(oo.MASSelection), "", Text(oo.MASSelection, "dd/mm/yyyy")), N: If(IsBlank(x.MASSelection), "", Text(x.MASSelection, "dd/mm/yyyy"))}, {F: "HandOff", O: Coalesce(oo.HandOff, ""), N: x.HandOff}, {F: "SowingDateHO", O: If(IsBlank(oo.SowingDateHO), "", Text(oo.SowingDateHO, "dd/mm/yyyy")), N: If(IsBlank(x.SowingDateHO), "", Text(x.SowingDateHO, "dd/mm/yyyy"))}, {F: "GermcountPct", O: If(IsBlank(oo.GermcountPct), "", Text(oo.GermcountPct)), N: If(IsBlank(x.GermcountPct), "", Text(x.GermcountPct))}, {F: "PIPAA", O: If(IsBlank(oo.PIPAA), "", Text(oo.PIPAA, "dd/mm/yyyy")), N: If(IsBlank(x.PIPAA), "", Text(x.PIPAA, "dd/mm/yyyy"))}, {F: "ReciboUVG", O: If(IsBlank(oo.ReciboUVG), "", Text(oo.ReciboUVG, "dd/mm/yyyy")), N: If(IsBlank(x.ReciboUVG), "", Text(x.ReciboUVG, "dd/mm/yyyy"))}, {F: "EnvioToBRFV", O: If(IsBlank(oo.EnvioToBRFV), "", Text(oo.EnvioToBRFV, "dd/mm/yyyy")), N: If(IsBlank(x.EnvioToBRFV), "", Text(x.EnvioToBRFV, "dd/mm/yyyy"))}, {F: "ReciboToBRFV", O: If(IsBlank(oo.ReciboToBRFV), "", Text(oo.ReciboToBRFV, "dd/mm/yyyy")), N: If(IsBlank(x.ReciboToBRFV), "", Text(x.ReciboToBRFV, "dd/mm/yyyy"))}, {F: "ToBRFVResult2", O: Coalesce(oo.ToBRFVResult2.Value, ""), N: x.ToBRFVResult2}, {F: "FPPO", O: If(IsBlank(oo.FPPO), "", Text(oo.FPPO, "dd/mm/yyyy")), N: If(IsBlank(x.FPPO), "", Text(x.FPPO, "dd/mm/yyyy"))}, {F: "SPAReal", O: If(IsBlank(oo.SPAReal), "", Text(oo.SPAReal, "dd/mm/yyyy")), N: If(IsBlank(x.SPAReal), "", Text(x.SPAReal, "dd/mm/yyyy"))}, {F: "Successes", O: If(IsBlank(oo.Successes), "", Text(oo.Successes)), N: If(IsBlank(x.Successes), "", Text(x.Successes))}, {F: "GPS", O: Coalesce(oo.GPS, ""), N: x.GPS}, {F: "GermcountDate", O: If(IsBlank(oo.GermcountDate), "", Text(oo.GermcountDate, "dd/mm/yyyy")), N: If(IsBlank(x.GermcountDate), "", Text(x.GermcountDate, "dd/mm/yyyy"))}, {F: "NurseFate", O: Coalesce(oo.NurseFate, ""), N: x.NurseFate}, {F: "ShipTo", O: Coalesce(oo.ShipTo, ""), N: x.ShipTo}), N <> O && (varImpBorra || !IsBlank(N))), F & ": " & If(IsBlank(O), "—", O) & " → " & If(IsBlank(N), "∅", N), "   ·   ")},
+                    {Key: x.Key, Tabla: x.Tabla, SpId: Coalesce(oo.ID, 0),
+                     Estado: If(dup, "err", IsBlank(oo.ID), If(varImpCrear, "new", "skip"), IsBlank(ch), "same", "upd"),
+                     Cambios: If(dup, "", IsBlank(oo.ID), "New set · " & x.Crop & " · " & x.Field & " · " & x.Season, ch),
+                     Av: x.Av & If(dup, "Key Set repeated in the Excel: not applied · ", "") & If(IsBlank(oo.ID) && IsBlank(x.Crop), "Crop empty · ", ""),
+                     Inc: !dup && !(IsBlank(oo.ID) && IsBlank(x.Crop))})))));
+        ClearCollect(colImpKpi,
+            {K: "all", L: "Rows read", N: CountRows(colImpIn)},
+            {K: "upd", L: "To update", N: CountRows(Filter(colImpRes, Estado = "upd"))},
+            {K: "new", L: "New sets", N: CountRows(Filter(colImpRes, Estado = "new"))},
+            {K: "same", L: "No change", N: CountRows(Filter(colImpRes, Estado = "same"))},
+            {K: "av", L: "Warnings / errors", N: CountRows(Filter(colImpRes, !IsBlank(Av)))},
+            {K: "empty", L: "Empty rows skipped", N: varImpVacias});
+        Set(varImpF, If(CountRows(Filter(colImpRes, Estado in ["upd", "new"])) > 0, "upd", "all"));
+        Set(varImpListo, true);
+        Set(varMsgCarga, "")
+      PressedColor: |-
+        =RGBA(0, 0, 0, 0)
+      PressedFill: |-
+        =RGBA(0, 0, 0, 0)
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      Size: =1
+      TabIndex: |-
+        =-1
+      Text: |-
+        ="btnImpTest"
+      Width: =1
+      X: =26
+      Y: =0
+- btnImpApply:
+    Control: Classic/Button@2.2.0
+    Properties:
+      BorderColor: |-
+        =RGBA(0, 0, 0, 0)
+      BorderStyle: =BorderStyle.Solid
+      BorderThickness: =0
+      Color: |-
+        =RGBA(0, 0, 0, 0)
+      DisabledColor: |-
+        =RGBA(148, 163, 184, 1)
+      DisabledFill: |-
+        =RGBA(229, 231, 235, 1)
+      Fill: |-
+        =RGBA(0, 0, 0, 0)
+      Font: |-
+        =Font.'Segoe UI'
+      FontWeight: =FontWeight.Semibold
+      Height: =1
+      HoverColor: |-
+        =RGBA(0, 0, 0, 0)
+      HoverFill: |-
+        =RGBA(0, 0, 0, 0)
+      LayoutMinHeight: =0
+      LayoutMinWidth: =0
+      OnSelect: |-
+        =Set(varMsgCarga, "Saving in DATASUMMARY1…");
+        ClearCollect(colImpDo, Filter(colImpRes, Inc && Estado in ["upd", "new"]));
+        Clear(colImpErr);
+        ForAll(colImpDo As r,
+            With({x: LookUp(colImpIn, Key = r.Key), nuevo: r.Estado = "new"},
+            With({o: If(nuevo, Defaults(DATASUMMARY1), LookUp(DATASUMMARY1, ID = r.SpId))},
+                IfError(
+                    With({t: Patch(DATASUMMARY1, o,
+                            {Title: If(nuevo, x.SetName, o.Title), SetName: If(nuevo, x.SetName, o.SetName), Key: If(nuevo, x.Key, o.Key),
+                             VCR: If(nuevo || varImpBorra, x.VCR, Coalesce(x.VCR, o.VCR)), Field: If(nuevo || varImpBorra, x.Field, Coalesce(x.Field, o.Field)), Rank: If(nuevo || varImpBorra, x.Rank, Coalesce(x.Rank, o.Rank)), Season: If(nuevo || varImpBorra, x.Season, Coalesce(x.Season, o.Season)), GenGen: If(nuevo || varImpBorra, x.GenGen, Coalesce(x.GenGen, o.GenGen)), PlantsRequired: If(nuevo || varImpBorra, x.PlantsRequired, Coalesce(x.PlantsRequired, o.PlantsRequired)), Nursery: If(nuevo || varImpBorra, x.Nursery, Coalesce(x.Nursery, o.Nursery)), Greenhouse: If(nuevo || varImpBorra, x.Greenhouse, Coalesce(x.Greenhouse, o.Greenhouse)), PlantsTransplanted: If(nuevo || varImpBorra, x.PlantsTransplanted, Coalesce(x.PlantsTransplanted, o.PlantsTransplanted)), PEA: If(nuevo || varImpBorra, x.PEA, Coalesce(x.PEA, o.PEA)), EarliestStartDate: If(nuevo || varImpBorra, x.EarliestStartDate, Coalesce(x.EarliestStartDate, o.EarliestStartDate)), LatestStartDate: If(nuevo || varImpBorra, x.LatestStartDate, Coalesce(x.LatestStartDate, o.LatestStartDate)), SowingPlan: If(nuevo || varImpBorra, x.SowingPlan, Coalesce(x.SowingPlan, o.SowingPlan)), SowingMaleReal: If(nuevo || varImpBorra, x.SowingMaleReal, Coalesce(x.SowingMaleReal, o.SowingMaleReal)), SowingFemReal: If(nuevo || varImpBorra, x.SowingFemReal, Coalesce(x.SowingFemReal, o.SowingFemReal)), GermPct: If(nuevo || varImpBorra, x.GermPct, Coalesce(x.GermPct, o.GermPct)), TissuePreReal: If(nuevo || varImpBorra, x.TissuePreReal, Coalesce(x.TissuePreReal, o.TissuePreReal)), TransplantReal: If(nuevo || varImpBorra, x.TransplantReal, Coalesce(x.TransplantReal, o.TransplantReal)), PolStartReal: If(nuevo || varImpBorra, x.PolStartReal, Coalesce(x.PolStartReal, o.PolStartReal)), PolEndReal: If(nuevo || varImpBorra, x.PolEndReal, Coalesce(x.PolEndReal, o.PolEndReal)), Attempts: If(nuevo || varImpBorra, x.Attempts, Coalesce(x.Attempts, o.Attempts)), HarvestFirstReal: If(nuevo || varImpBorra, x.HarvestFirstReal, Coalesce(x.HarvestFirstReal, o.HarvestFirstReal)), HarvestLastReal: If(nuevo || varImpBorra, x.HarvestLastReal, Coalesce(x.HarvestLastReal, o.HarvestLastReal)), CompositeSampling: If(nuevo || varImpBorra, x.CompositeSampling, Coalesce(x.CompositeSampling, o.CompositeSampling)), ProcessingReal: If(nuevo || varImpBorra, x.ProcessingReal, Coalesce(x.ProcessingReal, o.ProcessingReal)), PostHarvFinish: If(nuevo || varImpBorra, x.PostHarvFinish, Coalesce(x.PostHarvFinish, o.PostHarvFinish)), FNSC: If(nuevo || varImpBorra, x.FNSC, Coalesce(x.FNSC, o.FNSC)), FruitCount: If(nuevo || varImpBorra, x.FruitCount, Coalesce(x.FruitCount, o.FruitCount)), FRNUM: If(nuevo || varImpBorra, x.FRNUM, Coalesce(x.FRNUM, o.FRNUM)), PlantsToHarvest: If(nuevo || varImpBorra, x.PlantsToHarvest, Coalesce(x.PlantsToHarvest, o.PlantsToHarvest)), AreaM2: If(nuevo || varImpBorra, x.AreaM2, Coalesce(x.AreaM2, o.AreaM2)), GrSemilla: If(nuevo || varImpBorra, x.GrSemilla, Coalesce(x.GrSemilla, o.GrSemilla)), SourceSet: If(nuevo || varImpBorra, x.SourceSet, Coalesce(x.SourceSet, o.SourceSet)), HARVINS: If(nuevo || varImpBorra, x.HARVINS, Coalesce(x.HARVINS, o.HARVINS)), Modulo: If(nuevo || varImpBorra, x.Modulo, Coalesce(x.Modulo, o.Modulo)), Linea: If(nuevo || varImpBorra, x.Linea, Coalesce(x.Linea, o.Linea)), MASSampling: If(nuevo || varImpBorra, x.MASSampling, Coalesce(x.MASSampling, o.MASSampling)), MASShipment: If(nuevo || varImpBorra, x.MASShipment, Coalesce(x.MASShipment, o.MASShipment)), MASResults: If(nuevo || varImpBorra, x.MASResults, Coalesce(x.MASResults, o.MASResults)), MASSelection: If(nuevo || varImpBorra, x.MASSelection, Coalesce(x.MASSelection, o.MASSelection)), HandOff: If(nuevo || varImpBorra, x.HandOff, Coalesce(x.HandOff, o.HandOff)), SowingDateHO: If(nuevo || varImpBorra, x.SowingDateHO, Coalesce(x.SowingDateHO, o.SowingDateHO)), GermcountPct: If(nuevo || varImpBorra, x.GermcountPct, Coalesce(x.GermcountPct, o.GermcountPct)), PIPAA: If(nuevo || varImpBorra, x.PIPAA, Coalesce(x.PIPAA, o.PIPAA)), ReciboUVG: If(nuevo || varImpBorra, x.ReciboUVG, Coalesce(x.ReciboUVG, o.ReciboUVG)), EnvioToBRFV: If(nuevo || varImpBorra, x.EnvioToBRFV, Coalesce(x.EnvioToBRFV, o.EnvioToBRFV)), ReciboToBRFV: If(nuevo || varImpBorra, x.ReciboToBRFV, Coalesce(x.ReciboToBRFV, o.ReciboToBRFV)), FPPO: If(nuevo || varImpBorra, x.FPPO, Coalesce(x.FPPO, o.FPPO)), SPAReal: If(nuevo || varImpBorra, x.SPAReal, Coalesce(x.SPAReal, o.SPAReal)), Successes: If(nuevo || varImpBorra, x.Successes, Coalesce(x.Successes, o.Successes)), GPS: If(nuevo || varImpBorra, x.GPS, Coalesce(x.GPS, o.GPS)), GermcountDate: If(nuevo || varImpBorra, x.GermcountDate, Coalesce(x.GermcountDate, o.GermcountDate)), NurseFate: If(nuevo || varImpBorra, x.NurseFate, Coalesce(x.NurseFate, o.NurseFate)), ShipTo: If(nuevo || varImpBorra, x.ShipTo, Coalesce(x.ShipTo, o.ShipTo)),
+                             EnExcel: true, FechaSync: Now()})},
+                        If(!IsBlank(x.Crop) && x.Crop <> Coalesce(o.Crop.Value, ""), Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = t.ID), {Crop: {Value: x.Crop}, CropFamily: {Value: Coalesce(LookUp(colCrops, Cultivo = x.Crop).Familia, "Solanaceas")}}), varImpBorra && !nuevo && IsBlank(x.Crop) && !IsBlank(o.Crop.Value), Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = t.ID), {Crop: Blank()})); If(!IsBlank(x.MCT) && x.MCT <> Coalesce(o.MCT.Value, ""), Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = t.ID), {MCT: {Value: x.MCT}}), varImpBorra && !nuevo && IsBlank(x.MCT) && !IsBlank(o.MCT.Value), Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = t.ID), {MCT: Blank()})); If(!IsBlank(x.Program) && x.Program <> Coalesce(o.Program.Value, ""), Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = t.ID), {Program: {Value: x.Program}, WorkflowType: {Value: Coalesce(LookUp(colCat, Tipo = "FTS Program" && Cultivo = x.Crop && Valor = x.Program).Workflow, "OTHERS")}}), varImpBorra && !nuevo && IsBlank(x.Program) && !IsBlank(o.Program.Value), Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = t.ID), {Program: Blank()})); If(!IsBlank(x.TrialIntent) && x.TrialIntent <> Coalesce(o.TrialIntent.Value, ""), Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = t.ID), {TrialIntent: {Value: x.TrialIntent}}), varImpBorra && !nuevo && IsBlank(x.TrialIntent) && !IsBlank(o.TrialIntent.Value), Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = t.ID), {TrialIntent: Blank()})); If(!IsBlank(x.Generation) && x.Generation <> Coalesce(o.Generation.Value, ""), Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = t.ID), {Generation: {Value: x.Generation}}), varImpBorra && !nuevo && IsBlank(x.Generation) && !IsBlank(o.Generation.Value), Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = t.ID), {Generation: Blank()})); If(!IsBlank(x.OperationType) && x.OperationType <> Coalesce(o.OperationType.Value, ""), Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = t.ID), {OperationType: {Value: x.OperationType}}), varImpBorra && !nuevo && IsBlank(x.OperationType) && !IsBlank(o.OperationType.Value), Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = t.ID), {OperationType: Blank()})); If(!IsBlank(x.Mapped) && x.Mapped <> Coalesce(o.Mapped.Value, ""), Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = t.ID), {Mapped: {Value: x.Mapped}}), varImpBorra && !nuevo && IsBlank(x.Mapped) && !IsBlank(o.Mapped.Value), Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = t.ID), {Mapped: Blank()})); If(!IsBlank(x.ToBRFVResult2) && x.ToBRFVResult2 <> Coalesce(o.ToBRFVResult2.Value, ""), Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = t.ID), {ToBRFVResult2: {Value: x.ToBRFVResult2}}), varImpBorra && !nuevo && IsBlank(x.ToBRFVResult2) && !IsBlank(o.ToBRFVResult2.Value), Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = t.ID), {ToBRFVResult2: Blank()}));
+                        If(nuevo, Patch(DATASUMMARY1, LookUp(DATASUMMARY1, ID = t.ID), {Status: {Value: "New"}, StatusManual: false}))),
+                    Collect(colImpErr, {Key: r.Key, Msg: FirstError.Message})))));
+        ForAll(colImpErr As e, Patch(colImpRes, LookUp(colImpRes, Key = e.Key), {Estado: "err", Av: "Not saved: " & e.Msg}));
+        Set(varImpOk, CountRows(colImpDo) - CountRows(colImpErr));
+        IfError(Patch(LOG_CARGA, Defaults(LOG_CARGA), {Title: "App-" & Text(Now(), "yyyymmdd-hhmm"), Destino: "DATASUMMARY1", Archivo: "Excel tables (app)",
+            Accion: "Summary", Nivel: If(CountRows(colImpErr) > 0, "Warning", "Info"), ValorExcel: varImpOk & " saved · " & CountRows(colImpErr) & " errors",
+            FechaCarga: Now(), Usuario: User().Email}), false);
+        Set(varMsgCarga, "");
+        Notify(varImpOk & " set(s) saved" & If(CountRows(colImpErr) > 0, " · " & CountRows(colImpErr) & " with error (see list)", ""), If(CountRows(colImpErr) > 0, NotificationType.Warning, NotificationType.Success));
+        Set(varImpF, If(CountRows(colImpErr) > 0, "err", "all"));
+        Select(btnCargar)
+      PressedColor: |-
+        =RGBA(0, 0, 0, 0)
+      PressedFill: |-
+        =RGBA(0, 0, 0, 0)
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      Size: =1
+      TabIndex: |-
+        =-1
+      Text: |-
+        ="btnImpApply"
+      Width: =1
+      X: =27
+      Y: =0

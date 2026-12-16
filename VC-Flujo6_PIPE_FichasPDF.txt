@@ -1,0 +1,101 @@
+FLUJO 6 · PIPE_FichasPDF  (botón 🖨 Set sheets → Download PDF)
+=====================================================================
+
+QUÉ HACE
+Recibe de la app las fichas (una por set), el Office Script FichasPDF las dibuja en una
+copia de Plantilla.xlsx (una hoja carta horizontal por set, con el QR del Set y el QR del
+Field dibujados con celdas), la convierte a PDF y la app la descarga a la PC.
+Igual que el Excel: los archivos temporales se borran solos a los 10 minutos.
+
+TIPO: Flujo de nube instantáneo · Cuando Power Apps llama a un flujo (V2)
+
+
+---------------------------------------------------------------------
+1. PREPARACIÓN (una vez)
+---------------------------------------------------------------------
+1.1 Office Script FichasPDF
+    1.1.1 Excel para la web -> Automatizar -> Nuevo script -> borra el ejemplo.
+    1.1.2 Pega TODO FichasPDF.ts -> nombre FichasPDF -> Guardar script.
+    1.1.3 Muévelo junto a los otros: Cargas Pipeline / Scripts / FichasPDF.osts
+1.2 TempExport / Plantilla.xlsx: ya existe (la usa el flujo 4).
+1.3 OneDrive de la cuenta del flujo: crea la carpeta  PipelineTemp
+    (la conversión a PDF solo existe en OneDrive; ahí queda 10 minutos y se borra).
+
+
+---------------------------------------------------------------------
+2. CREAR EL FLUJO
+---------------------------------------------------------------------
+2.1 + Crear -> Flujo de nube instantáneo -> nombre: PIPE_FichasPDF (exacto)
+2.2 Cuando Power Apps llama a un flujo (V2) -> + Agregar una entrada -> Texto -> Datos
+
+
+---------------------------------------------------------------------
+3. ACCIONES (en este orden)
+---------------------------------------------------------------------
+3.1 Obtener contenido de archivo mediante ruta de acceso (SharePoint) -> nombre: Plantilla
+    - Sitio: Proyecto-usuarios · Ruta: /TempExport/Plantilla.xlsx
+
+3.2 Crear archivo (SharePoint) -> nombre: Crear_xlsx
+    - Sitio: Proyecto-usuarios · Carpeta: /TempExport
+    - Nombre de archivo (fx):
+
+concat(json(triggerBody()?['text'])?['n'], '_', substring(guid(), 0, 6), '.xlsx')
+
+    - Contenido: rayo -> Contenido del archivo (Plantilla)
+
+3.3 Ejecutar script desde una biblioteca de SharePoint (Excel Online (Empresa)) -> nombre: EjecutarScript
+    - Libro: Proyecto-usuarios · TempExport · rayo -> Id (Crear_xlsx)
+    - Script: Proyecto-usuarios · Cargas Pipeline · Scripts/FichasPDF.osts
+    - datosJson: rayo -> Datos
+
+3.4 Obtener contenido de archivo (SharePoint) -> nombre: ContenidoXlsx
+    - Sitio: Proyecto-usuarios · Identificador de archivo: rayo -> Id (Crear_xlsx)
+
+3.5 Crear archivo (OneDrive para la Empresa) -> nombre: OD_xlsx
+    - Ruta de la carpeta: /PipelineTemp
+    - Nombre de archivo (fx):
+
+body('Crear_xlsx')?['Name']
+
+    - Contenido del archivo: rayo -> Contenido del archivo (ContenidoXlsx)
+
+3.6 Convertir archivo (OneDrive para la Empresa) -> nombre: Convertir
+    - Archivo: rayo -> Id (OD_xlsx) · Tipo de destino: PDF
+
+3.7 Crear archivo (SharePoint) -> nombre: Crear_pdf
+    - Sitio: Proyecto-usuarios · Carpeta: /TempExport
+    - Nombre de archivo (fx):
+
+replace(body('Crear_xlsx')?['Name'], '.xlsx', '.pdf')
+
+    - Contenido del archivo: rayo -> Contenido del archivo (Convertir)
+
+3.8 Responder a una aplicación o flujo de Power Apps
+    - + Agregar una salida -> Texto -> url -> valor (fx):
+
+concat('https://bayergroup.sharepoint.com/sites/Proyecto-usuarios', replace(body('Crear_pdf')?['Path'], ' ', '%20'), '?download=1')
+
+      (si la dirección de tu sitio es otra, cambia la primera parte)
+
+3.9 Retraso (Programación) -> 10 · Minuto
+
+3.10 Eliminar archivo (SharePoint) -> Identificador: rayo -> Id (Crear_pdf)
+3.11 Eliminar archivo (SharePoint) -> Identificador: rayo -> Id (Crear_xlsx)
+3.12 Eliminar archivo (OneDrive para la Empresa) -> Archivo: rayo -> Id (OD_xlsx)
+     En 3.10, 3.11 y 3.12: Configuración -> Ejecutar después -> marca las 4 casillas
+     (Se realizó correctamente, Ha fallado, Se omitió, Se agotó el tiempo de espera).
+
+3.13 Guardar.
+
+
+---------------------------------------------------------------------
+4. PRUEBA ANTES DE USARLO CON MUCHOS SETS
+---------------------------------------------------------------------
+4.1 Primero con 1 set. Revisa en el PDF:
+    - una sola hoja carta horizontal por set,
+    - los 2 QR se leen con el celular (cámara),
+    - las fechas y las cajas no se cortan.
+4.2 Luego con 10. Power Apps espera la respuesta máximo 2 minutos: si con muchos sets
+    tarda más, avísame y bajo el máximo por PDF (hoy 60).
+4.3 Si el PDF saliera en varias hojas por set o sin los QR, mándame una captura y
+    ajusto el script (no hace falta cambiar nada en la app).

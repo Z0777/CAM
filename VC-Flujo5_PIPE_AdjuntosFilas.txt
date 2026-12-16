@@ -1,0 +1,93 @@
+FLUJO 5 · PIPE_AdjuntosFilas
+=====================================================================
+
+QUÉ HACE
+En "+ New request", paso Attachments, modo "All rows": los archivos se guardan con el
+formulario en la PRIMERA fila de la solicitud y este flujo los copia a las demás filas.
+(Power Apps no permite guardar adjuntos con Patch; por eso daba el error
+"El tipo no es compatible" en frmReqAdj.OnSuccess.)
+
+TIPO: Flujo de nube instantáneo · Cuando Power Apps llama a un flujo (V2)
+No usa acciones HTTP: no lleva encabezados ni URI.
+
+
+---------------------------------------------------------------------
+1. CREAR EL FLUJO
+---------------------------------------------------------------------
+1.1 + Crear -> Flujo de nube instantáneo.
+1.2 Nombre: PIPE_AdjuntosFilas   (exacto: la app lo llama con ese nombre)
+1.3 Desencadenador: Cuando Power Apps llama a un flujo (V2) -> Crear.
+1.4 Entradas, EN ESTE ORDEN (+ Agregar una entrada):
+    1.4.1 Texto  -> nombre: Lista
+    1.4.2 Número -> nombre: IdOrigen
+    1.4.3 Texto  -> nombre: IdsDestino
+1.5 Nombres internos: Lista = text, IdOrigen = number, IdsDestino = text_1.
+
+
+---------------------------------------------------------------------
+2. LEER LOS ADJUNTOS DE LA FILA ORIGEN
+---------------------------------------------------------------------
+2.1 Obtener datos adjuntos (SharePoint) -> nombre: AdjOrigen
+    2.1.1 Dirección del sitio: Proyecto-usuarios
+    2.1.2 Nombre de la lista: Escribir un valor personalizado -> rayo Lista
+    2.1.3 Id. -> rayo IdOrigen
+
+
+---------------------------------------------------------------------
+3. COPIARLOS A CADA FILA DESTINO
+---------------------------------------------------------------------
+3.1 Aplicar a cada uno -> nombre: Para_cada_destino
+    3.1.1 Salida (fx):
+
+split(triggerBody()?['text_1'], ';')
+
+    3.1.2 SIN paralelismo.
+
+--- Dentro de Para_cada_destino ---
+
+3.2 Aplicar a cada uno -> nombre: Para_cada_archivo
+    3.2.1 Salida (fx):
+
+body('AdjOrigen')
+
+    3.2.2 SIN paralelismo.
+
+    --- Dentro de Para_cada_archivo ---
+
+    3.2.3 Obtener contenido de datos adjuntos (SharePoint) -> nombre: Contenido
+          - Dirección del sitio: Proyecto-usuarios
+          - Nombre de la lista: Escribir un valor personalizado -> rayo Lista
+          - Id. -> rayo IdOrigen
+          - Identificador de archivo (fx):
+
+items('Para_cada_archivo')?['Id']
+
+    3.2.4 Agregar datos adjuntos (SharePoint) -> nombre: Agregar
+          - Dirección del sitio: Proyecto-usuarios
+          - Nombre de la lista: Escribir un valor personalizado -> rayo Lista
+          - Id. (fx):
+
+int(trim(items('Para_cada_destino')))
+
+          - Nombre de archivo (fx):
+
+items('Para_cada_archivo')?['DisplayName']
+
+          - Contenido del archivo (fx):
+
+body('Contenido')
+
+
+---------------------------------------------------------------------
+4. RESPONDER A LA APP (afuera de los bucles, al final)
+---------------------------------------------------------------------
+4.1 Responder a una aplicación o flujo de Power Apps
+    4.1.1 + Agregar una salida -> Texto -> nombre: ok -> valor: ok
+4.2 Guardar.
+
+
+---------------------------------------------------------------------
+5. CONECTARLO EN LA APP (ANTES de pegar Fase4_C)
+---------------------------------------------------------------------
+5.1 Power Apps Studio -> Power Automate -> Agregar flujo -> PIPE_AdjuntosFilas.
+5.2 Después pega Fase4_C (o cambia frmReqAdj.OnSuccess con la fórmula de la guía v6).

@@ -1,0 +1,65 @@
+CAMBIOS v8 · Revisión de tu app + opción de fila de siembra en las fichas
+=====================================================================
+
+1. REVISIÓN DE TU APP (archivo que enviaste)
+=====================================================================
+1.1 Controles: 1178 en tu app = 1178 en el paquete. No falta ninguno, no sobra ninguno y
+    ninguno quedó con nombre repetido (_1).
+1.2 Orden de capas: CORRECTO.
+    En el código (YAML) el primer control es el que queda al fondo y el último el que queda
+    encima. En tu app:
+      - conApp es el primero  -> al fondo            ✓
+      - cntPick es el último  -> encima de todo      ✓ (se abre sobre Fichas, Request, Set…)
+      - Los 24 popups (cnt…) son hijos directos de scrMain, ninguno dentro de conApp ✓
+      - cntPopTexto, cntPopRango, cntPopNum y cntConfirm están debajo de cntPopFichas y
+        cntPopXlsImp: está bien, porque esos 4 solo se abren desde Summary, Planner y
+        Configuration, nunca desde Fichas ni desde Update from Excel.
+1.3 Las fórmulas de importación: Power Apps quitó las comillas de los encabezados simples
+    (r.'Field' -> r.Field). Es normal: significa que reconoció las columnas.
+1.4 Lo único que quedó pendiente:
+
+    Control: btnSumImport · Botón · secSummary > conSumBar1
+      Text:     "⟳ Update from Excel"
+      OnSelect: Select(btnImpIni)
+      Width:    150
+      (hoy tiene Launch(nfUrlCargas)///Select(btnImpIni) y el texto viejo; con Launch abre
+       la biblioteca y NO el popup de actualización)
+
+    Control: btnSumFichas · Botón · secSummary > conSumBar1
+      Fill:        RGBA(255; 255; 255; 1)
+      Color:       ColorValue(nfCol.Ink)
+      BorderColor: ColorValue(nfCol.Line2)
+      (quedó azul porque se copió de otro botón; así queda igual que los demás)
+
+    Control: conSumBar1 · Contenedor · secSummary
+      Height: If(nfMovil; 5 * 42; nfTablet; 2 * 42; 42)
+      (ahora tiene 5 botones; en celular necesita una fila más)
+
+
+2. FILA DE SIEMBRA EN LAS FICHAS (nuevo)
+=====================================================================
+2.1 Por defecto queda "Auto (crop stages)": igual que ahora, sale ♀ y/o ♂ según las etapas
+    del cultivo (Cucumber: ♀ y ♂; los demás: ♂).
+2.2 En el popup de fichas, arriba de las fechas, hay 4 opciones por ficha:
+      Auto (crop stages) · ♀ Female · ♂ Male · ♀ + ♂ Both
+    y el botón "Same for all sheets" copia la opción elegida a todas las fichas.
+2.3 La fecha de cada siembra: la real si existe; si no, la esperada (calculada).
+
+2.4 Cómo aplicarlo
+    2.4.1 Borra los 8 botones auxiliares: btnFichasIni, btnFichaEx, btnFichaCfgAbrir,
+          btnFichaCfgGuardar, btnFichasPdf, btnImpIni, btnImpTest, btnImpApply
+          -> selecciona scrMain -> pega Fase8_A_Botones_PEGAR_EN_scrMain.yaml
+    2.4.2 Borra cntPopFichas y cntPopXlsImp
+          -> selecciona scrMain -> pega Fase8_C_Popups_Fichas_ImportExcel_PEGAR_EN_scrMain.yaml
+    2.4.3 Capas: lo que pegas queda encima. Clic en cntPick -> "…" -> Reordenar ->
+          Traer al frente (para que "Sheet fields" se abra sobre las fichas).
+    2.4.4 Guardar -> Publicar.
+
+
+3. LO QUE FALTA PARA COMPLETARLO
+=====================================================================
+3.1 Flujo PIPE_FichasPDF       -> Flujo6_PIPE_FichasPDF.txt   (+ FichasPDF.ts)
+3.2 Flujo PIPE_AdjuntosFilas   -> Flujo5_PIPE_AdjuntosFilas.txt
+3.3 Después de crearlos: Power Automate (en la app) -> Agregar flujo -> los dos.
+    Si ya estaban agregados y cambiaste algo en ellos: quitar y volver a agregar.
+3.4 Prueba de fichas con 1 set; prueba de "All rows" en New request con 2 filas.
