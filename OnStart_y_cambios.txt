@@ -1,0 +1,212 @@
+﻿EVALUACION DE CAMPO: ONSTART Y CAMBIOS
+Reemplaza TODA la formula de cada propiedad. Son 5 cambios.
+No vuelvas a pegar el YAML.
+
+ANTES DE EMPEZAR: copia aparte los correos que ya escribiste en el
+OnStart y ponlos de nuevo en el paso 1. Donde dice "" van vacios
+porque no los tengo.
+
+============================================================
+1. App   (App)
+   Ubicacion: Vista de arbol > App
+   Propiedad: OnStart
+============================================================
+// ---------- Personas y correos ----------
+ClearCollect(
+    colSupervisorMails;
+    {Sup: "Adalberto"; Mail: ""};
+    {Sup: "Albertina"; Mail: ""};
+    {Sup: "Alma"; Mail: ""};
+    {Sup: "Andree"; Mail: ""};
+    {Sup: "Celeste"; Mail: "celeste.juarez@example.com"};
+    {Sup: "Cesar"; Mail: "cesaralbertoenrique.deleondeleon1@example.com"};
+    {Sup: "Delcy"; Mail: ""};
+    {Sup: "Elio"; Mail: ""};
+    {Sup: "Fernando"; Mail: ""};
+    {Sup: "Jeferson"; Mail: ""};
+    {Sup: "Jorge Armando"; Mail: ""};
+    {Sup: "Jorge C."; Mail: ""};
+    {Sup: "Luis"; Mail: ""};
+    {Sup: "Luvia"; Mail: ""};
+    {Sup: "Rodrigo"; Mail: ""};
+    {Sup: "Ronaldo"; Mail: ""};
+    {Sup: "Wesly"; Mail: ""}
+);;
+
+// ---------- Area de cada actividad ----------
+ClearCollect(
+    colAreaMap;
+    {Act: "Siembra"; Area: "Nursery"};
+    {Act: "Repoblado-semilleros"; Area: "Nursery"};
+    {Act: "Colecta de tejido"; Area: "Nursery"};
+    {Act: "Selección -Semilleros"; Area: "Nursery"};
+    {Act: "Trasplante"; Area: "Nursery"};
+    {Act: "Tutorado"; Area: "Nursery"};
+    {Act: "Poda"; Area: "Nursery"};
+    {Act: "Emasculación"; Area: "Nursery"};
+    {Act: "Cosecha"; Area: "Nursery"};
+    {Act: "Polinización"; Area: "Nursery"};
+    {Act: "A.E.: Ingreso de fruta"; Area: "Nursery"};
+    {Act: "A.E.: Lavado de semilla"; Area: "Nursery"};
+    {Act: "A.E. Desinfección herramientas"; Area: "Nursery"};
+    {Act: "A.S: Secado y Manejo de Semillas"; Area: "Nursery"};
+    {Act: "A.S: Transporte"; Area: "Nursery"};
+    {Act: "A.S.: Limpieza"; Area: "Nursery"};
+    {Act: "SPA: Incorporación y pesado de semillas"; Area: "Nursery"};
+    {Act: "SPA: Limpieza del área"; Area: "Nursery"};
+    {Act: "Llenado de bandejas"; Area: "Nursery"};
+    {Act: "Llenado de bolsas"; Area: "Nursery"};
+    {Act: "Monitoreo de Riego"; Area: "Crop"};
+    {Act: "Eliminación de malezas"; Area: "Crop"};
+    {Act: "Monitoreo y Plagueo"; Area: "Crop"};
+    {Act: "Identificación de plantas"; Area: "Crop"};
+    {Act: "Astor"; Area: "Crop"};
+    {Act: "Mant.: Desinfección de herramientas"; Area: "Mantenimiento"};
+    {Act: "Lav. Limpieza y Orden"; Area: "Site"};
+    {Act: "Mant.: Limpieza"; Area: "Mantenimiento"}
+);;
+
+// ---------- Encargado de cada area ----------
+ClearCollect(
+    colAreaMails;
+    {Area: "Nursery"; Mail: "adalberto.perezenriquez@exam.com"; Resp: "Andree"};
+    {Area: "Mantenimiento"; Mail: "luisjose.exms@exam.com"; Resp: "Luis"};
+    {Area: "Site"; Mail: "jorgearmando.exl@exam.com"; Resp: "Jorge Armando"};
+    {Area: "Crop"; Mail: "adalberto.ext@exam.com"; Resp: "Adalberto"}
+);;
+
+// ---------- Quien puede editar, reenviar y eliminar ----------
+// Son 3. La primera linea toma el correo de "Ronaldo" en colSupervisorMails.
+ClearCollect(
+    colEvAdmins;
+    {Correo: Coalesce(LookUp(colSupervisorMails; Sup = "Ronaldo"; Mail); "")};
+    {Correo: "segundo.administrador@tuempresa.com"};
+    {Correo: "tercer.administrador@tuempresa.com"}
+);;
+
+// ---------- Encargado de quien envia la evaluacion ----------
+// varEvMailEncargado se usa cuando quien envia no esta en colEvEncargados.
+Set(varEvMailEncargado; "");;
+ClearCollect(
+    colEvEncargados;
+    {Correo: "correo.de.quien.evalua"; Encargado: "correo.de.su.encargado"}
+)
+
+============================================================
+2. dpEvIni   (Selector de fecha)
+   Ubicacion: scrEvaluacion > conEvApp > conEvCuerpo > conEvTop
+   Propiedad: OnChange
+============================================================
+If(
+    !IsBlank(Self.SelectedDate) And !IsBlank(varEvIni);
+    With(
+        {f: DateAdd(Self.SelectedDate; 12; TimeUnit.Hours)};
+        If(
+            Date(Year(f); Month(f); Day(f)) <> varEvIni;
+            Set(varEvIni; Date(Year(f); Month(f); Day(f)));;
+            Set(varEvAnio; Year(f));;
+            Select(btnEvCargar)
+        )
+    )
+)
+
+============================================================
+3. dpEvFin   (Selector de fecha)
+   Ubicacion: scrEvaluacion > conEvApp > conEvCuerpo > conEvTop
+   Propiedad: OnChange
+============================================================
+If(
+    !IsBlank(Self.SelectedDate) And !IsBlank(varEvFin);
+    With(
+        {f: DateAdd(Self.SelectedDate; 12; TimeUnit.Hours)};
+        If(
+            Date(Year(f); Month(f); Day(f)) <> varEvFin;
+            Set(varEvFin; Date(Year(f); Month(f); Day(f)));;
+            Set(varEvFin1; DateAdd(varEvFin; 1; TimeUnit.Days));;
+            Select(btnEvCargar)
+        )
+    )
+)
+
+============================================================
+4. dpEvFFecha   (Selector de fecha)
+   Ubicacion: scrEvaluacion > conEvApp > conEvCuerpo > conEvForm
+   Propiedad: OnChange
+============================================================
+If(
+    !IsBlank(Self.SelectedDate);
+    With(
+        {f: DateAdd(Self.SelectedDate; 12; TimeUnit.Hours)};
+        If(
+            Date(Year(f); Month(f); Day(f)) <> varEvFFecha;
+            Set(varEvFFecha; Date(Year(f); Month(f); Day(f)))
+        )
+    )
+)
+
+============================================================
+5. btnEvCargar   (Boton)
+   Ubicacion: scrEvaluacion
+   Propiedad: OnSelect
+============================================================
+Set(varEvUlt; Now());;
+If(
+    IsBlank(varEvMin) Or DateDiff(varEvMin; Now(); TimeUnit.Seconds) > 60;
+    Set(varEvMin; Now());; Set(varEvCargas; 1);
+    Set(varEvCargas; varEvCargas + 1)
+);;
+If(
+    varEvCargas > 6;
+    Set(varEvOcupado; false);;
+    Notify("Se pidieron los datos más de 6 veces en un minuto y se detuvo la carga. Espera un minuto y toca Actualizar."; NotificationType.Warning);
+    Set(varEvOcupado; true);;
+    IfError(
+        ClearCollect(
+            colEvTodo;
+            ForAll(
+                Sort(Filter(SANITACIONHISTORIAL; Fecha >= varEvIni; Fecha < varEvFin1); Fecha; SortOrder.Descending) As r;
+                With(
+                    {
+                        s: Substitute(Substitute(Coalesce(r.Supervisor; ""); "; "; ";"); ", "; ";");
+                        a: Coalesce(r.'Acciones realizadas'; "")
+                    };
+                    {
+                        IdObs: r.ID;
+                        Folio: Coalesce(r.FolioEval; "");
+                        NoAct: Text(r.No);
+                        Act: Coalesce(r.Actividad; "");
+                        Descr: Coalesce(r.Descripcion; "");
+                        Cat: Coalesce(r.Categoria; "");
+                        Pond: Switch(r.Categoria; "Deficiente"; 1; "Bueno"; 2; "Excelente"; 3; 0);
+                        Obs: Coalesce(r.'Obse/Oportunidad de mejora'; "");
+                        Acc: If(" | Fotos de la acción: " in a; First(Split(a; " | Fotos de la acción: ")).Value; a);
+                        AccFotos: If(" | Fotos de la acción: " in a; Last(Split(a; " | Fotos de la acción: ")).Value; "");
+                        Area: Coalesce(r.Area; "");
+                        Crit: Coalesce(r.Criterio; "");
+                        Evals: Concat(r.Evaluadores; Value; ", ");
+                        Ubic: Coalesce(r.Ubicacion.Value; "");
+                        Uni: Coalesce(r.Unidad.Value; "");
+                        Sups: Substitute(s; ";"; ", ");
+                        SupKey: ";" & Lower(s) & ";";
+                        Cult: Coalesce(r.Cultivo; "");
+                        Fecha: r.Fecha;
+                        Est: If(r.Estatus.Value in ["ENTERADO"; "EN PROCESO"; "REALIZADO"]; r.Estatus.Value; "ASIGNADO")
+                    }
+                )
+            )
+        );
+        Notify("No se cargaron los datos: " & FirstError.Message; NotificationType.Error)
+    );;
+    ClearCollect(colEvObs; Filter(colEvTodo; Crit <> "Borrador"));;
+    ClearCollect(colEvBor; Filter(colEvTodo; Crit = "Borrador"));;
+    If(CountRows(colEvTodo) = 500 Or CountRows(colEvTodo) = 2000; Notify("Se llegó al límite de registros. Reduce el rango de fechas."; NotificationType.Warning));;
+    Select(btnEvArmar)
+)
+
+============================================================
+DESPUES DE LOS CAMBIOS
+============================================================
+1. Guarda y cierra TODAS las pestanas con la app o Studio.
+2. Espera unos 10 minutos para que SharePoint quite el bloqueo.
+3. Abre Studio, clic derecho en App > Ejecutar OnStart.
+4. Entra en Vista previa.
