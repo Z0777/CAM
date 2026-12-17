@@ -1,0 +1,89 @@
+﻿EVALUACION DE CAMPO: MENOS LECTURAS AL GUARDAR FOTOS
+
+Reemplaza TODA la formula de cada propiedad. Son 5 cambios.
+Hazlos todos antes de probar, porque dependen uno del otro.
+
+============================================================
+1. btnEvPFotG   (Boton)
+   Ubicacion: scrEvaluacion > conEvPFot > conEvPFotCaja
+   Propiedad: OnSelect
+============================================================
+ClearCollect(colEvAhora; ForAll(attEvFotos.Attachments As a; {N: a.Name; V: a.Value}));;
+SubmitForm(frmEvFotos)
+
+============================================================
+2. frmEvFotos   (Formulario)
+   Ubicacion: scrEvaluacion > conEvPFot > conEvPFotCaja
+   Propiedad: OnSuccess
+============================================================
+Set(varEvPopFoto; false);;
+Set(varEvMFot; With({a: Coalesce(varEvFotoReg.'Acciones realizadas'; "")}; If(" | Fotos de la acción: " in a; Last(Split(a; " | Fotos de la acción: ")).Value; "")));;
+If(
+    varEvFotoModo = "ACC";
+    Set(varEvMFot; Concat(Filter(colEvAhora As h; (h.N in Split(varEvMFot; "; ")) Or !(h.N in colEvAntes.N)); N; "; "));;
+    Set(varEvMEst; If(varEvFotoReg.Estatus.Value = "REALIZADO"; "REALIZADO"; "EN PROCESO"));;
+    Patch(SANITACIONHISTORIAL; frmEvFotos.LastSubmit; {Estatus: {Value: varEvMEst}; 'Acciones realizadas': varEvFotoTxt & If(IsBlank(varEvMFot); ""; " | Fotos de la acción: " & varEvMFot)});;
+    UpdateIf(colEvObs; IdObs = varEvFotoId; {Acc: varEvFotoTxt; AccFotos: varEvMFot; Est: varEvMEst});;
+    UpdateIf(colEvDet; IdObs = varEvFotoId; {Acc: varEvFotoTxt; AccFotos: varEvMFot; Est: varEvMEst});;
+    Select(btnEvArmar)
+);;
+RemoveIf(colEvFotos; IdObs = varEvFotoId);;
+Collect(colEvFotos; ForAll(colEvAhora As h; {IdObs: varEvFotoId; AccFotos: varEvMFot; Nombre: h.N; Img: h.V; EsAcc: h.N in Split(varEvMFot; "; ")}));;
+Notify("Fotos guardadas."; NotificationType.Success)
+
+============================================================
+3. galEvFFot   (Galeria)
+   Ubicacion: scrEvaluacion > conEvApp > conEvCuerpo > conEvForm > conEvFScr > conEvFIn > conEvFEd
+   Propiedad: Items
+============================================================
+If(
+    LookUp(colEvForm; K = varEvKSel).IdObs > 0;
+    If(
+        LookUp(colEvForm; K = varEvKSel).IdObs in colEvFotos.IdObs;
+        Filter(colEvFotos; IdObs = LookUp(colEvForm; K = varEvKSel).IdObs; !EsAcc);
+        Filter(
+            ForAll(
+        LookUp(SANITACIONHISTORIAL; ID = LookUp(colEvForm; K = varEvKSel).IdObs).Attachments As a;
+        {IdObs: LookUp(colEvForm; K = varEvKSel).IdObs; AccFotos: LookUp(colEvForm; K = varEvKSel).AccFotos; Nombre: a.DisplayName; Img: a.Value; EsAcc: a.DisplayName in Split(LookUp(colEvForm; K = varEvKSel).AccFotos; "; ")}
+    );
+            !EsAcc
+        )
+    )
+)
+
+============================================================
+4. galEvDtF1   (Galeria)
+   Ubicacion: scrEvaluacion > conEvApp > conEvCuerpo > conEvDet > galEvDet > conEvDetCard > conEvDetIzq
+   Propiedad: Items
+============================================================
+If(
+        ThisItem.IdObs in colEvFotos.IdObs;
+        Filter(colEvFotos; IdObs = ThisItem.IdObs; !EsAcc);
+        Filter(
+            ForAll(
+        LookUp(SANITACIONHISTORIAL; ID = ThisItem.IdObs).Attachments As a;
+        {IdObs: ThisItem.IdObs; AccFotos: ThisItem.AccFotos; Nombre: a.DisplayName; Img: a.Value; EsAcc: a.DisplayName in Split(ThisItem.AccFotos; "; ")}
+    );
+            !EsAcc
+        )
+    )
+
+============================================================
+5. galEvDtF2   (Galeria)
+   Ubicacion: scrEvaluacion > conEvApp > conEvCuerpo > conEvDet > galEvDet > conEvDetCard > conEvDetDer
+   Propiedad: Items
+============================================================
+If(
+    !IsBlank(ThisItem.AccFotos);
+    If(
+        ThisItem.IdObs in colEvFotos.IdObs;
+        Filter(colEvFotos; IdObs = ThisItem.IdObs; EsAcc);
+        Filter(
+            ForAll(
+        LookUp(SANITACIONHISTORIAL; ID = ThisItem.IdObs).Attachments As a;
+        {IdObs: ThisItem.IdObs; AccFotos: ThisItem.AccFotos; Nombre: a.DisplayName; Img: a.Value; EsAcc: a.DisplayName in Split(ThisItem.AccFotos; "; ")}
+    );
+            EsAcc
+        )
+    )
+)
