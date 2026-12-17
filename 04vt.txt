@@ -1,0 +1,127 @@
+BREEDING PIPELINE v9 + EXPORT ANALYSIS · CÓMO INTEGRARLO
+=========================================================
+
+Archivos de esta entrega
+  scrMain_COMPLETO.yaml ............ la pantalla scrMain completa (1217 controles)
+  scrMain_CONTROLES.yaml ........... los mismos controles, sin el encabezado de pantalla (plan B)
+  conAnaExport_COMPLETO.yaml ....... sección Export analysis de procesos01 (236 controles)
+  Encabezados_Excel_que_lee_la_app.txt
+
+Antes de empezar: en cada app, Archivo > Guardar (deja una versión para volver atrás).
+
+
+1. APP BREEDING PIPELINE · scrMain
+----------------------------------
+1.1 Orígenes de datos (Datos > Agregar datos). Deben llamarse exactamente así:
+    1.1.1 DATASUMMARY1, CFG_ETAPAS, CFG_CATALOGOS, CFG_COLUMNAS, CFG_CAMPOS, CFG_CORREOS, LOG_CARGA
+    1.1.2 PLN_Parametros, PLN_Config, PLN_VCR, PLN_INVERNADEROS, PLN_Asignacion_1, PLN_Ciclos_1
+    1.1.3 Tablas de Excel: SOLANASE y CUCURBITA
+    1.1.4 NUEVO: ACCESOS_USUARIOS y ROLES_PERMISOS (las mismas listas de tus otras apps). Solo las usa la
+          pestaña Configuration > Users & roles. Si no las agregas, solo esa pestaña muestra error.
+
+1.2 Pegar la pantalla (opción A, la más rápida)
+    1.2.1 Vista de árbol > clic derecho en scrMain > Cambiar nombre > scrMain_old
+    1.2.2 Abre scrMain_COMPLETO.yaml, selecciona todo (Ctrl+A) y copia (Ctrl+C)
+    1.2.3 Vista de árbol > clic derecho sobre cualquier pantalla > Pegar
+    1.2.4 Si la pantalla nueva aparece como scrMain_1, cámbiale el nombre a scrMain
+    1.2.5 Borra scrMain_old
+
+1.3 Plan B (si Studio no acepta pegar la pantalla entera)
+    1.3.1 En scrMain selecciona todos los controles del árbol y bórralos (la pantalla queda vacía)
+    1.3.2 Copia todo scrMain_CONTROLES.yaml
+    1.3.3 Clic derecho sobre scrMain en el árbol > Pegar
+    1.3.4 Revisa que scrMain.OnVisible siga siendo:
+          If(!varCargado; Set(varCargado; true);; Select(btnCargar))
+
+1.4 Orden de las capas (ya viene correcto en el archivo)
+    conApp queda abajo; luego los botones auxiliares; luego los popups; cntPick y los popups comunes al
+    final (encima de todo). En la Vista de árbol el de arriba es el que está al frente: cntConfirm y
+    cntPick deben verse arriba de la lista.
+
+1.5 OPCIONAL · actualización automática cada minuto (tiempo real)
+    La app ya trae los cambios de otros usuarios cada vez que cambias de pestaña (btnSyncDelta).
+    Si además quieres que se actualice sola cada minuto:
+    1.5.1 Insertar > Temporizador (Timer). Nombre: tmrSync
+    1.5.2 Propiedades:
+          Duration    = 60000
+          Repeat      = true
+          AutoStart   = true
+          Visible     = false
+          OnTimerEnd  = If(!IsBlank(varUltSync) && IsBlank(varMsgCarga) && IsBlank(varPop); Select(btnSyncDelta))
+    1.5.3 Cada minuto lee SOLO los sets modificados desde la última lectura (Modified > varUltSync), así que
+          no vuelve a cargar todo.
+
+1.6 Si btnImpTest todavía marca "El nombre no es válido"
+    Una columna de Excel no tiene el nombre exacto. Pasa el mouse sobre el subrayado rojo (o Alt+F8):
+    Power Apps dice cuál es. Compáralo con Encabezados_Excel_que_lee_la_app.txt y corrige el encabezado en
+    el Excel (o mándame el nombre real y lo cambio en la fórmula).
+    El error "La función Text tiene algunos argumentos no válidos" ya no sale: pasaba con columnas que
+    están vacías en la tabla (Power Apps no les da tipo). Ahora se leen con  r.'Columna' & ""  .
+
+
+2. QUÉ SE CORRIGIÓ EN scrMain (diapositivas del PowerPoint)
+-----------------------------------------------------------
+2.1 No aparecían sets ni etapas (New request > Sets vacío, popup Current stage vacío, hoja de impresión sin
+    fechas, Crops & cycle todo en "Does not apply" y los overrides decían "any").
+    Causa: en CFG_ETAPAS el Trial intent de las filas base no era un texto vacío ("" contra en blanco, o el
+    texto "any"). Las búsquedas TI = "" no encontraban nada, así que ninguna etapa "aplicaba".
+    Ahora btnCargar normaliza el Trial intent: vacío, "any", "all", "*" o "todos" = etapa base del cultivo.
+    No tienes que cambiar datos en SharePoint.
+2.2 Hoja de impresión (Set sheets)
+    - Aparecen las actividades: siembra, trasplante, polinización inicio/fin, cosecha inicio/fin.
+    - Botón nuevo "+ Activity": agrega cualquier otra etapa (Miniprint, Processing, SPA, Shipping…) o una
+      actividad libre. ✕ en cada fila para quitarla. Se imprimen máximo 7 filas.
+    - Textos centrados en la vista previa. Los QR se dibujan en el PDF (en la vista previa es un recuadro).
+    - La vista previa crece con el número de filas (ya no se corta).
+2.3 Configuration
+    - Overrides: la ✕ ya no tapa los días.
+    - Summary columns: el botón Default queda junto a las familias y la sección de columnas personalizadas
+      muestra cuántas hay o un mensaje si no hay ninguna.
+    - Users & roles: ahora muestra los usuarios activos con su rol y su acceso al Pipeline, y los roles.
+2.4 Greenhouse Planner
+    - Greenhouses: las columnas ya no se montan (las columnas después de "Crop plan by period" quedan
+      ancladas a la derecha y el botón Edit tiene su espacio).
+    - Assignment y popup del invernadero: VCR ID y VCRName en dos líneas fijas, sin encimarse.
+    - PLN_INVERNADEROS.Tipo se lee como Choice (g.Tipo.Value).
+2.5 Barra de desplazamiento: las secciones ya no son más altas que la pantalla (antes sobraban 45 px y
+    siempre salía la barra). Summary, Planner y Configuration llenan el alto disponible.
+2.6 Íconos: se corrigió Icon.Icon.Check → Icon.Check.
+2.7 Import Excel (btnImpApply): IfError devolvía Registro en un lado y Tabla en el otro ("Se esperaba un
+    valor Record"). Ahora ambos lados devuelven true/false. Lo mismo en el registro de LOG_CARGA.
+
+3. OPTIMIZACIÓN (para que no se trabe)
+--------------------------------------
+3.1 colEtSet se arma en 15 pasos en bloque (uno por etapa) en vez de un Collect por cada set.
+    Con 600–2000 sets es la parte que más tardaba.
+3.2 VCR → sets: antes cada tarjeta de VCR y cada fila de Assignment buscaba texto dentro de TODOS los sets
+    (Filter(colSets; id in VCR)). Ahora se calcula una sola vez en btnCargar (colVcrSet / colVCR0.Sets) y
+    además la coincidencia es exacta (el VCR 1234 ya no coincide con 12345).
+3.3 Al guardar un set solo se recalcula ese set y sus VCR (btnSetRecalc).
+3.4 Import Excel: la comparación con DATASUMMARY1 usa una tabla de llaves precalculada y los Patch de
+    Choice reutilizan el registro guardado (sin volver a buscarlo en SharePoint).
+3.5 Cambios de otros usuarios: btnSyncDelta trae solo lo modificado (delegable) al cambiar de pestaña
+    (y cada minuto si agregas el temporizador del punto 1.5).
+
+
+4. APP procesos01 · EXPORT ANALYSIS
+-----------------------------------
+4.1 En la Vista de árbol, dentro de Container73, borra el contenedor conAnaExport actual.
+4.2 Copia todo conAnaExport_COMPLETO.yaml
+4.3 Clic derecho sobre Container73 > Pegar. Debe quedar como último hijo de Container73 (después de
+    SanidadVegetal), igual que antes.
+4.4 No hay que tocar el botón del menú: sigue llamando a Select(btnAnaCargar).
+4.5 Usa lo que ya existe en la app: 'EXPORT-IMPORT' y la fórmula con nombre fxCultivo.
+4.6 Qué trae (igual que el prototipo v4):
+    - Barra fija con Periodo, Fecha base, Tipo y País en POPUPS (ya no hay ComboBox), búsqueda,
+      Limpiar filtros y chips de cultivo.
+    - Pestañas Resumen · Cultivos · Tiempos · Destinos.
+    - Resumen con los 3 diseños de indicadores (A Banda · B Composición · C Flujo del envío),
+      franja de indicadores, evolución mensual (Envíos/SETs/Packets) con % a tiempo por mes, hallazgos,
+      fecha pedida, estado actual y tabla de envíos con más atraso (Ver todos en popup).
+    - Cultivos: matriz ordenable que se abre por nombre de cultivo, participación, mapa por mes y
+      etapas por cultivo.
+    - Tiempos: ciclo completo con envío pedido vs real y mapa de calor por locación (Ordenar por en popup).
+    - Destinos con los 2 diseños (A Matriz · B Tarjetas).
+4.7 Los mismos cálculos de antes (DIAS_LAB … DESVIACION, guardado de tiempos en EXPORT-IMPORT y los mismos
+    filtros). btnAnaGuardarDias ahora usa el registro que ya está en memoria: más rápido.
+4.8 Si un periodo trae más de 2000 líneas, avisa (límite de SharePoint); usa un periodo más corto.

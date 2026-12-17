@@ -1,0 +1,110 @@
+EVALUACION DE CAMPO: COMO INSTALAR LA PANTALLA NUEVA
+=====================================================
+
+No cambias listas ni columnas. Tus pantallas actuales no se tocan: la nueva
+se instala al lado y borras las anteriores cuando ya la hayas probado.
+
+ANTES DE EMPEZAR
+  Guarda una copia de la app (Archivo > Guardar como).
+
+
+PASO 1. App > propiedad OnStart
+-----------------------------------------------------
+1a) Reemplaza tu bloque colSupervisorMails por este, con los correos reales.
+    La persona que no tenga correo aqui NO recibe avisos y la app no la
+    reconoce para marcar ENTERADO o REALIZADO.
+    (En el OnStart que me pegaste sobra un ; despues de la ultima persona,
+    antes del parentesis. Ese ; da error.)
+
+ClearCollect(
+    colSupervisorMails;
+    {Sup: "Adalberto"; Mail: ""};
+    {Sup: "Albertina"; Mail: ""};
+    {Sup: "Alma"; Mail: ""};
+    {Sup: "Andree"; Mail: ""};
+    {Sup: "Celeste"; Mail: ""};
+    {Sup: "Cesar"; Mail: ""};
+    {Sup: "Delcy"; Mail: ""};
+    {Sup: "Elio"; Mail: ""};
+    {Sup: "Fernando"; Mail: ""};
+    {Sup: "Jeferson"; Mail: ""};
+    {Sup: "Jorge Armando"; Mail: ""};
+    {Sup: "Jorge C."; Mail: ""};
+    {Sup: "Luis"; Mail: ""};
+    {Sup: "Luvia"; Mail: ""};
+    {Sup: "Rodrigo"; Mail: ""};
+    {Sup: "Ronaldo"; Mail: ""};
+    {Sup: "Wesly"; Mail: ""}
+);;
+
+    Para agregar a otra persona, agrega una linea aqui. Aparece sola en el
+    popup de Supervisor.
+
+1b) Deja igual colAreaMap y colAreaMails.
+
+1c) Al FINAL del OnStart pega esto. Empieza con ;; porque tu ultima linea
+    no lo tiene.
+
+;;
+ClearCollect(
+    colEvAdmins;
+    {Correo: "correo.de.la.administradora"}
+);;
+Set(varEvMailEncargado; "correo.del.encargado.general");;
+ClearCollect(
+    colEvEncargados;
+    {Correo: "correo.de.quien.evalua"; Encargado: "correo.de.su.encargado"}
+)
+
+    colEvAdmins: quien puede editar, reenviar y eliminar. Una linea por persona.
+    colEvEncargados: el encargado de cada persona que envia evaluaciones.
+    varEvMailEncargado: se usa cuando quien envia no esta en colEvEncargados.
+
+1d) Clic derecho en App > Ejecutar OnStart.
+
+
+PASO 2. Configuracion de la app
+-----------------------------------------------------
+  - Configuracion > General > Limite de filas de datos: 2000
+  - Configuracion > Pantalla > Ajustar a la pantalla: desactivado
+    (asi se acomoda sola a PC, tableta y telefono)
+
+
+PASO 3. Pegar la pantalla
+-----------------------------------------------------
+  1. Nueva pantalla > En blanco. Ponle de nombre: scrEvaluacion
+  2. Abre scrEvaluacion_completo.yaml con el Bloc de notas.
+     Ctrl+E (seleccionar todo) y Ctrl+C.
+  3. En la Vista de arbol, clic en scrEvaluacion y Ctrl+V
+     (o los tres puntos > Pegar). Espera: son 316 controles.
+  4. Selecciona scrEvaluacion y escribe en la propiedad OnVisible:
+
+     Select(btnEvInicio)
+
+  5. App > propiedad StartScreen:
+
+     scrEvaluacion
+
+  Los controles btnEvInicio, btnEvCargar, btnEvArmar, btnEvDetalle,
+  btnEvMarcar, btnEvNueva, btnEvEditar y btnEvEnviar miden 1x1 y son
+  transparentes. No los ocultes ni los borres: ahi esta la logica.
+
+
+PASO 4. Probar en este orden
+-----------------------------------------------------
+  Haz la primera prueba con tu propio correo en las personas que elijas.
+  1. Guarda, publica y abre la app.
+  2. + Evaluacion: agrega 2 actividades. En una pon 2 supervisores y en la
+     otra 1. Agrega una foto y envia Individual.
+  3. Revisa que cada quien reciba solo lo suyo y que el enlace abra la
+     evaluacion.
+  4. Como supervisor: ENTERADO, escribe las acciones, agrega foto, REALIZADO.
+  5. Como administradora: Editar evaluacion, cambia un supervisor, reenvia.
+  6. Elimina una observacion y despues la evaluacion completa.
+  7. Repite la foto desde el telefono, con la app Power Apps.
+
+
+SI ALGO SALE EN ROJO
+-----------------------------------------------------
+  Copiame el nombre del control, la propiedad y el mensaje del primer error.
+  Muchas veces los demas errores dependen de ese.

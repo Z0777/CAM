@@ -1,0 +1,124 @@
+ENCABEZADOS DE EXCEL QUE LEE btnImpTest
+(deben existir con este nombre exacto en la tabla; mayúsculas, espacios y signos cuentan)
+
+SOLANASE (61 columnas):
+  - Set Name
+  - VCR ID
+  - Field
+  - Rank
+  - Season
+  - Crop
+  - MCT
+  - FTS Program
+  - Trial intent
+  - Generation
+  - Gen>>Gen
+  - Operation type
+  - Required plants
+  - Nursery
+  - Greenhouse
+  - Transplanted plants
+  - PEA Responsible
+  - Earliest start date
+  - Latest start date
+  - Planned sowing date
+  - Male Sowing Date
+  - GERM %
+  - Tissue collection Date
+  - Real transplanting date
+  - Real Pollination start date
+  - Real Pollination finish date
+  - Attemps Poll Stat
+  - Real first harvest date
+  - Real last harvest date
+  - Expected Composite sampling date
+  - Post Harvesting Start Date
+  - Post Harvesting Finish Date
+  - Final Stand Count - FNSC
+  - Mapped
+  - Real FRUIT COUNT
+  - FRNUM
+  - # de Plantas a Cosechar
+  - Area Total (Mts2)
+  - Gr. de Semilla
+  - Source set/Factura
+  - HARVINS
+  - Modulo
+  - Linea
+  - MAS Tissue Sampling Date
+  - MAS Shipment date
+  - MAS Results Available Date
+  - MAS Selection Date
+  - Hand Off
+  - Sowing Date HO
+  - Germcount %
+  - Muestreo PIPAA-MAGA/CPE
+  - Recibo de resultados de Lab. UVG
+  - Envío para analisis ToBRFV a semillas
+  - Recibo de resultados ToBRFV de Lab. UVG
+  - ToBRFV Result2
+  - Seed reception date
+  - Successes Poll Stat
+  - GPS
+  - GERMCOUNT Date
+  - Real NURSE FATE
+  - Ship to
+
+CUCURBITA (57 columnas):
+  - Set Name
+  - VCR ID
+  - Field
+  - Rank
+  - Season
+  - Crop
+  - FTS Program
+  - Trial intent
+  - Generation
+  - Gen>>Gen
+  - Operation type
+  - Required plants
+  - Nursery
+  - Greenhouse
+  - Transplanted plants
+  - PEA Responsible
+  - Earliest start date
+  - Latest start date
+  - Planned sowing date
+  - Male Sowing Date
+  - Female Sowing Date
+  - GERM %
+  - Tissue collection Date
+  - Real transplanting date
+  - Real Pollination start date
+  - Real Pollination finish date
+  - Attemps Poll Stat
+  - Real first harvest date
+  - Real last harvest date
+  - Expected Composite sampling date
+  - Post Harvesting Start Date
+  - Post Harvesting Finish Date
+  - Final Stand Count - FNSC
+  - Mapped
+  - Real FRUIT COUNT
+  - FRNUM
+  - # de Plantas a Cosechar
+  - Area Total (Mts2)
+  - Gr. de Semilla
+  - Source set/Factura
+  - HARVINS
+  - Modulo
+  - Linea
+  - MAS Tissue Sampling Date
+  - MAS Shipment date
+  - MAS Results Available Date
+  - MAS Selection Date
+  - Hand Off
+  - Sowing Date HO
+  - Germcount %
+  - Inspección plantas madre (FPPO)
+  - Seed reception date
+  - Successes Poll Stat
+  - GPS
+  - GERMCOUNT Date
+  - Real NURSE FATE
+  - Ship to
