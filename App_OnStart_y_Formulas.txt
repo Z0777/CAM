@@ -1,0 +1,149 @@
+APP: PROPIEDADES COMPLETAS
+============================================================
+
+1) App > StartScreen
+------------------------------------------------------------
+scrEvaluacion
+
+
+2) scrEvaluacion > OnVisible
+------------------------------------------------------------
+Select(btnEvInicio)
+
+
+3) App > Formulas
+------------------------------------------------------------
+No lleva nada. La pantalla nueva no usa formulas con nombre.
+Si ya tienes algo escrito ahi, dejalo igual.
+
+
+4) App > OnStart   (reemplaza todo)
+------------------------------------------------------------
+ANTES DE PEGAR: copia aparte los correos que ya escribiste en
+colSupervisorMails y ponlos de nuevo aqui. Los que dicen "" van vacios
+porque no los tengo.
+
+// ---------- Colores y fuentes (los usa scrPrincipal) ----------
+Set(clrFondo; ColorValue("#F7F7F5"));;
+Set(clrSuperficie; ColorValue("#FFFFFF"));;
+Set(clrSuperficie2; ColorValue("#FAFAF8"));;
+Set(clrBorde; ColorValue("#E8E6E0"));;
+Set(clrBordeFuerte; ColorValue("#D6D3CB"));;
+Set(clrTexto; ColorValue("#1A1A1A"));;
+Set(clrTexto2; ColorValue("#5B5A55"));;
+Set(clrTexto3; ColorValue("#8A8884"));;
+Set(clrVerde; ColorValue("#2F7D4F"));;
+Set(clrVerdeOscuro; ColorValue("#225C3A"));;
+Set(clrVerdeLight; ColorValue("#E6F1EA"));;
+Set(clrVerdeFg; ColorValue("#1D5234"));;
+Set(clrPeligro; ColorValue("#B3261E"));;
+Set(clrPeligroBg; ColorValue("#FAEAEA"));;
+Set(clrAdvertencia; ColorValue("#C47A07"));;
+Set(clrAdvertenciaBg; ColorValue("#FAEED4"));;
+Set(clrInfoBg; ColorValue("#E3EEF9"));;
+Set(clrSite; ColorValue("#1F6FBF"));;
+Set(fontApp; "Open Sans");;
+Set(fontMono; "Consolas");;
+
+// ---------- Variables de scrPrincipal ----------
+Set(varVista; "NuevaSolicitud");;
+Set(varShowRequestForm; true);;
+Clear(colActSeleccionadas);;
+ClearCollect(colActividades; 'SANITACION-PracticasFitosanitarias');;
+Set(varEnCarrito; false);;
+Set(varUbicacion; "");;
+Set(varUnidad; "");;
+Set(varSupervisor; "");;
+Set(varFiltroBusqueda; "");;
+Set(varFiltroUnidad; "");;
+Set(varFiltroSupervisor; "");;
+Set(varFiltroUbicacion; "");;
+Set(varFiltroEstado; "");;
+Set(varFolioActual; "");;
+Set(varRegistroActual; Blank());;
+Set(varFolioNuevo; "");;
+Set(varRegAttach; Blank());;
+Set(varModoDetalle; "Folio");;
+Set(varItemSelID; 0);;
+
+// ---------- Personas y correos ----------
+ClearCollect(
+    colSupervisorMails;
+    {Sup: "Adalberto"; Mail: ""};
+    {Sup: "Albertina"; Mail: ""};
+    {Sup: "Alma"; Mail: ""};
+    {Sup: "Andree"; Mail: ""};
+    {Sup: "Celeste"; Mail: "celeste.juarez@example.com"};
+    {Sup: "Cesar"; Mail: "cesaralbertoenrique.deleondeleon1@example.com"};
+    {Sup: "Delcy"; Mail: ""};
+    {Sup: "Elio"; Mail: ""};
+    {Sup: "Fernando"; Mail: ""};
+    {Sup: "Jeferson"; Mail: ""};
+    {Sup: "Jorge Armando"; Mail: ""};
+    {Sup: "Jorge C."; Mail: ""};
+    {Sup: "Luis"; Mail: ""};
+    {Sup: "Luvia"; Mail: ""};
+    {Sup: "Rodrigo"; Mail: ""};
+    {Sup: "Ronaldo"; Mail: ""};
+    {Sup: "Wesly"; Mail: ""}
+);;
+
+// ---------- Area de cada actividad ----------
+ClearCollect(
+    colAreaMap;
+    {Act: "Siembra"; Area: "Nursery"};
+    {Act: "Repoblado-semilleros"; Area: "Nursery"};
+    {Act: "Colecta de tejido"; Area: "Nursery"};
+    {Act: "Selección -Semilleros"; Area: "Nursery"};
+    {Act: "Trasplante"; Area: "Nursery"};
+    {Act: "Tutorado"; Area: "Nursery"};
+    {Act: "Poda"; Area: "Nursery"};
+    {Act: "Emasculación"; Area: "Nursery"};
+    {Act: "Cosecha"; Area: "Nursery"};
+    {Act: "Polinización"; Area: "Nursery"};
+    {Act: "A.E.: Ingreso de fruta"; Area: "Nursery"};
+    {Act: "A.E.: Lavado de semilla"; Area: "Nursery"};
+    {Act: "A.E. Desinfección herramientas"; Area: "Nursery"};
+    {Act: "A.S: Secado y Manejo de Semillas"; Area: "Nursery"};
+    {Act: "A.S: Transporte"; Area: "Nursery"};
+    {Act: "A.S.: Limpieza"; Area: "Nursery"};
+    {Act: "SPA: Incorporación y pesado de semillas"; Area: "Nursery"};
+    {Act: "SPA: Limpieza del área"; Area: "Nursery"};
+    {Act: "Llenado de bandejas"; Area: "Nursery"};
+    {Act: "Llenado de bolsas"; Area: "Nursery"};
+    {Act: "Monitoreo de Riego"; Area: "Crop"};
+    {Act: "Eliminación de malezas"; Area: "Crop"};
+    {Act: "Monitoreo y Plagueo"; Area: "Crop"};
+    {Act: "Identificación de plantas"; Area: "Crop"};
+    {Act: "Astor"; Area: "Crop"};
+    {Act: "Mant.: Desinfección de herramientas"; Area: "Mantenimiento"};
+    {Act: "Lav. Limpieza y Orden"; Area: "Site"};
+    {Act: "Mant.: Limpieza"; Area: "Mantenimiento"}
+);;
+
+// ---------- Encargado de cada area ----------
+ClearCollect(
+    colAreaMails;
+    {Area: "Nursery"; Mail: "adalberto.perezenriquez@exam.com"; Resp: "Andree"};
+    {Area: "Mantenimiento"; Mail: "luisjose.exms@exam.com"; Resp: "Luis"};
+    {Area: "Site"; Mail: "jorgearmando.exl@exam.com"; Resp: "Jorge Armando"};
+    {Area: "Crop"; Mail: "adalberto.ext@exam.com"; Resp: "Adalberto"}
+);;
+
+// ---------- Quien puede editar, reenviar y eliminar ----------
+// La primera linea toma tu correo de colSupervisorMails.
+ClearCollect(
+    colEvAdmins;
+    {Correo: Coalesce(LookUp(colSupervisorMails; Sup = "Ronaldo"; Mail); "")};
+    {Correo: "correo.de.la.administradora"}
+);;
+
+// ---------- Encargado de quien envia la evaluacion ----------
+// varEvMailEncargado se usa cuando quien envia no esta en colEvEncargados.
+Set(varEvMailEncargado; "");;
+ClearCollect(
+    colEvEncargados;
+    {Correo: "correo.de.quien.evalua"; Encargado: "correo.de.su.encargado"}
+)
+
+Despues de pegar: clic derecho en App > Ejecutar OnStart.
