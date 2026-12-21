@@ -1,0 +1,1156 @@
+- conVista_Procesos:
+    Control: GroupContainer@1.5.0
+    Variant: AutoLayout
+    Properties:
+      Fill: =colFondo
+      LayoutAlignItems: =LayoutAlignItems.Stretch
+      LayoutDirection: =LayoutDirection.Vertical
+      LayoutGap: =8
+      LayoutMinHeight: =16
+      LayoutMinWidth: =16
+      PaddingBottom: =8
+      PaddingLeft: =8
+      PaddingRight: =8
+      PaddingTop: =8
+      Visible: =gVista = "Procesos"
+      Width: |
+        =Parent.Width
+    Children:
+      - conProcHead:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            AlignInContainer: =AlignInContainer.Stretch
+            BorderColor: =ColorValue(hexLine)
+            BorderThickness: =1
+            Fill: =RGBA(255, 255, 255, 1)
+            FillPortions: =0
+            LayoutAlignItems: =LayoutAlignItems.Center
+            LayoutDirection: =LayoutDirection.Horizontal
+            LayoutGap: =6
+            PaddingBottom: =6
+            PaddingLeft: =10
+            PaddingRight: =10
+            PaddingTop: =6
+            RadiusBottomLeft: =10
+            RadiusBottomRight: =10
+            RadiusTopLeft: =10
+            RadiusTopRight: =10
+            LayoutMinHeight: =16
+            LayoutMinWidth: =16
+            Height: =If(Parent.Width >= 1350, 56, 104)
+            LayoutWrap: =true
+          Children:
+            - lblProcTit:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =ColorValue(hexInk)
+                  Size: =12
+                  LayoutMinHeight: =16
+                  LayoutMinWidth: =16
+                  FontWeight: =FontWeight.Bold
+                  Height: =34
+                  Width: =200
+                  Text: ="🧪 Procesos de semilla"
+            - icoProcPrev:
+                Control: ModernIcon@1.1.3
+                Properties:
+                  Height: =30
+                  Icon: ="ChevronLeft"
+                  IconColor: =ColorValue(hexInk)
+                  OnSelect: |-
+                    =With(
+                        { _n: DateDiff(gProcDesde, gProcHasta, TimeUnit.Days) + 1 },
+                        Set(gProcDesde, DateAdd(gProcDesde, -_n, TimeUnit.Days));
+                        Set(gProcHasta, DateAdd(gProcHasta, -_n, TimeUnit.Days))
+                    );
+                    Set(gProcRng, "");
+                    Reset(dpProcDesde); Reset(dpProcHasta);
+                    Select(btnCargarProc)
+                  Width: =30
+                  LayoutMinHeight: =16
+                  LayoutMinWidth: =16
+            - dpProcDesde:
+                Control: ModernDatePicker@1.0.2
+                Properties:
+                  DefaultDate: =gProcDesde
+                  Format: ="dd/mm/yyyy"
+                  Height: =34
+                  OnChange: =If(Self.SelectedDate <> gProcDesde, Set(gProcDesde, Self.SelectedDate); Set(gProcRng, ""); Select(btnCargarProc))
+                  Placeholder: ="Desde"
+                  Width: =132
+                  LayoutMinHeight: =16
+                  LayoutMinWidth: =16
+            - lblProcA:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =ColorValue(hexMuted)
+                  Size: =9
+                  LayoutMinHeight: =16
+                  LayoutMinWidth: =16
+                  Align: =Align.Center
+                  Width: =16
+                  Height: =30
+                  Text: ="a"
+            - dpProcHasta:
+                Control: ModernDatePicker@1.0.2
+                Properties:
+                  DefaultDate: =gProcHasta
+                  Format: ="dd/mm/yyyy"
+                  Height: =34
+                  OnChange: =If(Self.SelectedDate <> gProcHasta, Set(gProcHasta, Self.SelectedDate); Set(gProcRng, ""); Select(btnCargarProc))
+                  Placeholder: ="Hasta"
+                  Width: =132
+                  LayoutMinHeight: =16
+                  LayoutMinWidth: =16
+            - icoProcNext:
+                Control: ModernIcon@1.1.3
+                Properties:
+                  Height: =30
+                  Icon: ="ChevronRight"
+                  IconColor: =ColorValue(hexInk)
+                  OnSelect: |-
+                    =With(
+                        { _n: DateDiff(gProcDesde, gProcHasta, TimeUnit.Days) + 1 },
+                        Set(gProcDesde, DateAdd(gProcDesde, _n, TimeUnit.Days));
+                        Set(gProcHasta, DateAdd(gProcHasta, _n, TimeUnit.Days))
+                    );
+                    Set(gProcRng, "");
+                    Reset(dpProcDesde); Reset(dpProcHasta);
+                    Select(btnCargarProc)
+                  Width: =30
+                  LayoutMinHeight: =16
+                  LayoutMinWidth: =16
+            - btnProcHoy:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =If(gProcRng = "hoy", colDark, ColorValue(hexLine))
+                  BorderThickness: =1
+                  Color: =If(gProcRng = "hoy", RGBA(255, 255, 255, 1), ColorValue(hexInk))
+                  Fill: =If(gProcRng = "hoy", colDark, RGBA(255, 255, 255, 1))
+                  HoverColor: =If(gProcRng = "hoy", RGBA(255, 255, 255, 1), ColorValue(hexInk))
+                  HoverFill: =If(gProcRng = "hoy", colDark, ColorValue(hexSurface2))
+                  RadiusBottomLeft: =15
+                  RadiusBottomRight: =15
+                  RadiusTopLeft: =15
+                  RadiusTopRight: =15
+                  FontWeight: =FontWeight.Semibold
+                  Height: =30
+                  OnSelect: |-
+                    =Set(gProcRng, "hoy");
+                    Set(gProcDesde, Today());
+                    Set(gProcHasta, Today());
+                    Reset(dpProcDesde); Reset(dpProcHasta);
+                    Select(btnCargarProc)
+                  Size: =9
+                  Text: ="Hoy"
+                  Width: =56
+                  LayoutMinHeight: =16
+                  LayoutMinWidth: =16
+            - btnProcAyer:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =If(gProcRng = "ayer", colDark, ColorValue(hexLine))
+                  BorderThickness: =1
+                  Color: =If(gProcRng = "ayer", RGBA(255, 255, 255, 1), ColorValue(hexInk))
+                  Fill: =If(gProcRng = "ayer", colDark, RGBA(255, 255, 255, 1))
+                  HoverColor: =If(gProcRng = "ayer", RGBA(255, 255, 255, 1), ColorValue(hexInk))
+                  HoverFill: =If(gProcRng = "ayer", colDark, ColorValue(hexSurface2))
+                  RadiusBottomLeft: =15
+                  RadiusBottomRight: =15
+                  RadiusTopLeft: =15
+                  RadiusTopRight: =15
+                  FontWeight: =FontWeight.Semibold
+                  Height: =30
+                  OnSelect: |-
+                    =Set(gProcRng, "ayer");
+                    Set(gProcDesde, DateAdd(Today(), -1, TimeUnit.Days));
+                    Set(gProcHasta, DateAdd(Today(), -1, TimeUnit.Days));
+                    Reset(dpProcDesde); Reset(dpProcHasta);
+                    Select(btnCargarProc)
+                  Size: =9
+                  Text: ="Ayer"
+                  Width: =60
+                  LayoutMinHeight: =16
+                  LayoutMinWidth: =16
+            - btnProc7:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =If(gProcRng = "7", colDark, ColorValue(hexLine))
+                  BorderThickness: =1
+                  Color: =If(gProcRng = "7", RGBA(255, 255, 255, 1), ColorValue(hexInk))
+                  Fill: =If(gProcRng = "7", colDark, RGBA(255, 255, 255, 1))
+                  HoverColor: =If(gProcRng = "7", RGBA(255, 255, 255, 1), ColorValue(hexInk))
+                  HoverFill: =If(gProcRng = "7", colDark, ColorValue(hexSurface2))
+                  RadiusBottomLeft: =15
+                  RadiusBottomRight: =15
+                  RadiusTopLeft: =15
+                  RadiusTopRight: =15
+                  FontWeight: =FontWeight.Semibold
+                  Height: =30
+                  OnSelect: |-
+                    =Set(gProcRng, "7");
+                    Set(gProcDesde, DateAdd(Today(), -6, TimeUnit.Days));
+                    Set(gProcHasta, Today());
+                    Reset(dpProcDesde); Reset(dpProcHasta);
+                    Select(btnCargarProc)
+                  Size: =9
+                  Text: ="7 días"
+                  Width: =70
+                  LayoutMinHeight: =16
+                  LayoutMinWidth: =16
+            - btnProcMes:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =If(gProcRng = "mes", colDark, ColorValue(hexLine))
+                  BorderThickness: =1
+                  Color: =If(gProcRng = "mes", RGBA(255, 255, 255, 1), ColorValue(hexInk))
+                  Fill: =If(gProcRng = "mes", colDark, RGBA(255, 255, 255, 1))
+                  HoverColor: =If(gProcRng = "mes", RGBA(255, 255, 255, 1), ColorValue(hexInk))
+                  HoverFill: =If(gProcRng = "mes", colDark, ColorValue(hexSurface2))
+                  RadiusBottomLeft: =15
+                  RadiusBottomRight: =15
+                  RadiusTopLeft: =15
+                  RadiusTopRight: =15
+                  FontWeight: =FontWeight.Semibold
+                  Height: =30
+                  OnSelect: |-
+                    =Set(gProcRng, "mes");
+                    Set(gProcDesde, Date(Year(Today()), Month(Today()), 1));
+                    Set(gProcHasta, Today());
+                    Reset(dpProcDesde); Reset(dpProcHasta);
+                    Select(btnCargarProc)
+                  Size: =9
+                  Text: ="Este mes"
+                  Width: =84
+                  LayoutMinHeight: =16
+                  LayoutMinWidth: =16
+            - lblProcEsp:
+                Control: Label@2.5.1
+                Properties:
+                  FillPortions: =1
+                  Height: =10
+                  Text: =""
+                  LayoutMinHeight: =16
+                  LayoutMinWidth: =16
+            - conProcEst:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  AlignInContainer: =AlignInContainer.Center
+                  BorderColor: =ColorValue(hexLine)
+                  BorderThickness: =1
+                  Fill: =RGBA(255, 255, 255, 1)
+                  FillPortions: =0
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =2
+                  PaddingBottom: =3
+                  PaddingLeft: =3
+                  PaddingRight: =3
+                  PaddingTop: =3
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  LayoutMinHeight: =16
+                  LayoutMinWidth: =16
+                  Height: =38
+                  Width: =262
+                Children:
+                  - btnProcEstTodos:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderThickness: =0
+                        Color: =If(gProcEst = "Todos", RGBA(255, 255, 255, 1), ColorValue(hexMuted))
+                        Fill: =If(gProcEst = "Todos", colDark, RGBA(0, 0, 0, 0))
+                        HoverColor: =If(gProcEst = "Todos", RGBA(255, 255, 255, 1), ColorValue(hexInk))
+                        HoverFill: =If(gProcEst = "Todos", colDark, ColorValue(hexSurface2))
+                        PressedFill: =colDark
+                        RadiusBottomLeft: =6
+                        RadiusBottomRight: =6
+                        RadiusTopLeft: =6
+                        RadiusTopRight: =6
+                        FontWeight: =FontWeight.Semibold
+                        Height: =30
+                        OnSelect: =Set(gProcEst, "Todos"); Select(btnArmarProcVista)
+                        Size: =9
+                        Text: ="Todos"
+                        Width: =70
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                  - btnProcEstProc:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderThickness: =0
+                        Color: =If(gProcEst = "En Proceso", RGBA(255, 255, 255, 1), ColorValue(hexMuted))
+                        Fill: =If(gProcEst = "En Proceso", colDark, RGBA(0, 0, 0, 0))
+                        HoverColor: =If(gProcEst = "En Proceso", RGBA(255, 255, 255, 1), ColorValue(hexInk))
+                        HoverFill: =If(gProcEst = "En Proceso", colDark, ColorValue(hexSurface2))
+                        PressedFill: =colDark
+                        RadiusBottomLeft: =6
+                        RadiusBottomRight: =6
+                        RadiusTopLeft: =6
+                        RadiusTopRight: =6
+                        FontWeight: =FontWeight.Semibold
+                        Height: =30
+                        OnSelect: =Set(gProcEst, "En Proceso"); Select(btnArmarProcVista)
+                        Size: =9
+                        Text: ="En Proceso"
+                        Width: =96
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                  - btnProcEstFin:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderThickness: =0
+                        Color: =If(gProcEst = "Finalizado", RGBA(255, 255, 255, 1), ColorValue(hexMuted))
+                        Fill: =If(gProcEst = "Finalizado", colDark, RGBA(0, 0, 0, 0))
+                        HoverColor: =If(gProcEst = "Finalizado", RGBA(255, 255, 255, 1), ColorValue(hexInk))
+                        HoverFill: =If(gProcEst = "Finalizado", colDark, ColorValue(hexSurface2))
+                        PressedFill: =colDark
+                        RadiusBottomLeft: =6
+                        RadiusBottomRight: =6
+                        RadiusTopLeft: =6
+                        RadiusTopRight: =6
+                        FontWeight: =FontWeight.Semibold
+                        Height: =30
+                        OnSelect: =Set(gProcEst, "Finalizado"); Select(btnArmarProcVista)
+                        Size: =9
+                        Text: ="Finalizado"
+                        Width: =86
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+            - txtProcBuscar:
+                Control: Classic/TextInput@2.3.2
+                Properties:
+                  BorderColor: =ColorValue(hexLine)
+                  BorderThickness: =1
+                  Default: =""
+                  DelayOutput: =true
+                  Height: =34
+                  HintText: ="🔍 Persona, código, set…"
+                  OnChange: =Select(btnArmarProcVista)
+                  Size: =9
+                  Width: =200
+                  RadiusBottomLeft: =6
+                  RadiusBottomRight: =6
+                  RadiusTopLeft: =6
+                  RadiusTopRight: =6
+                  LayoutMinHeight: =16
+                  LayoutMinWidth: =16
+            - btnProcSub:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderColor: =If(CountRows(colProcSubSel) > 0, colDark, ColorValue(hexLine))
+                  BorderThickness: =1
+                  Color: =If(CountRows(colProcSubSel) > 0, RGBA(255, 255, 255, 1), ColorValue(hexInk))
+                  Fill: =If(CountRows(colProcSubSel) > 0, colDark, RGBA(255, 255, 255, 1))
+                  HoverColor: =If(CountRows(colProcSubSel) > 0, RGBA(255, 255, 255, 1), ColorValue(hexInk))
+                  HoverFill: =If(CountRows(colProcSubSel) > 0, colDark, ColorValue(hexSurface2))
+                  RadiusBottomLeft: =15
+                  RadiusBottomRight: =15
+                  RadiusTopLeft: =15
+                  RadiusTopRight: =15
+                  FontWeight: =FontWeight.Semibold
+                  Height: =32
+                  OnSelect: =Set(varPopProcSub, true)
+                  Size: =9
+                  Text: ="Subactividad" & If(CountRows(colProcSubSel) > 0, " (" & CountRows(colProcSubSel) & ")", "") & "  ▾"
+                  Width: =130
+                  LayoutMinHeight: =16
+                  LayoutMinWidth: =16
+                  Visible: =CountRows(Filter(colProc, SubAct <> "(sin subactividad)")) > 0
+            - btnProcActualizar:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  BorderThickness: =0
+                  Color: =RGBA(255, 255, 255, 1)
+                  Fill: =colDark
+                  HoverColor: =RGBA(255, 255, 255, 1)
+                  HoverFill: =ColorFade(colDark, -0.12)
+                  RadiusBottomLeft: =6
+                  RadiusBottomRight: =6
+                  RadiusTopLeft: =6
+                  RadiusTopRight: =6
+                  FontWeight: =FontWeight.Semibold
+                  Height: =32
+                  OnSelect: =Select(btnCargarProc)
+                  Size: =11
+                  Text: ="⟳"
+                  Width: =40
+                  LayoutMinHeight: =16
+                  LayoutMinWidth: =16
+                  Tooltip: ="Volver a cargar"
+      - lblProcRango:
+          Control: Label@2.5.1
+          Properties:
+            Color: =ColorValue(hexMuted)
+            Size: =9
+            LayoutMinHeight: =16
+            LayoutMinWidth: =16
+            AlignInContainer: =AlignInContainer.Stretch
+            Height: =26
+            PaddingLeft: =10
+            Text: |-
+              =If(
+                  gProcDesde = gProcHasta,
+                  "📅 " & Proper(Text(gProcDesde, "[$-es]dddd")) & " " & Text(gProcDesde, "[$-es]dd/mm/yyyy"),
+                  "📅 " & Text(gProcDesde, "[$-es]dd/mm/yyyy") & " – " & Text(gProcHasta, "[$-es]dd/mm/yyyy")
+              ) & "   ·   Actividad: " & JobProcesos & "   ·   " & CountRows(colProcFiltrado) & " registro(s)"
+      - conProcKpis:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            AlignInContainer: =AlignInContainer.Stretch
+            BorderColor: =ColorValue(hexLine)
+            BorderThickness: =1
+            Fill: =RGBA(255, 255, 255, 1)
+            FillPortions: =0
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Horizontal
+            LayoutGap: =6
+            PaddingBottom: =1
+            PaddingLeft: =1
+            PaddingRight: =1
+            PaddingTop: =1
+            RadiusBottomLeft: =10
+            RadiusBottomRight: =10
+            RadiusTopLeft: =10
+            RadiusTopRight: =10
+            LayoutMinHeight: =16
+            LayoutMinWidth: =16
+            Height: =70
+          Children:
+            - galProcKpi:
+                Control: Gallery@2.15.0
+                Variant: BrowseLayout_Horizontal_TwoTextOneImageVariant_ver5.0
+                Properties:
+                  Height: =66
+                  Items: |-
+                    =Table(
+                        { Orden: 1, Titulo: "Registros",   Valor: Text(CountRows(colProcFiltrado)),                                  Hex: "#0E2018" },
+                        { Orden: 2, Titulo: "En Proceso",  Valor: Text(CountRows(Filter(colProcFiltrado, Estado = "En Proceso"))),   Hex: "#E8A93C" },
+                        { Orden: 3, Titulo: "Finalizados", Valor: Text(CountRows(Filter(colProcFiltrado, Estado = "Finalizado"))),                                            Hex: "#2F9E44" },
+                        { Orden: 4, Titulo: "Personas",    Valor: Text(CountRows(Distinct(colProcFiltrado, Codigo))),                Hex: "#2563EB" },
+                        { Orden: 5, Titulo: "Sets",        Valor: Text(CountRows(Distinct(colProcFiltrado, SetName))),               Hex: "#0E7C86" },
+                        { Orden: 6, Titulo: "Materiales",  Valor: Text(Sum(Filter(colProcFiltrado, Estado = "Finalizado"), Mat), "[$-es]#.##0"),                              Hex: "#7C3AED" },
+                        { Orden: 7, Titulo: "Horas",       Valor: Text(Sum(Filter(colProcFiltrado, Estado = "Finalizado"), Horas), "[$-es]#.##0,00"),                         Hex: "#6B7A6F" },
+                        { Orden: 8, Titulo: "Rend. (m/h)", Valor: With({ _h: Sum(Filter(colProcFiltrado, Estado = "Finalizado"), Horas), _m: Sum(Filter(colProcFiltrado, Estado = "Finalizado"), Mat) }, Text(If(_h > 0, _m / _h, 0), "[$-es]0,0")), Hex: "#1E7A33" }
+                    )
+                  ShowScrollbar: =false
+                  TemplatePadding: =0
+                  TemplateSize: =Max(118, (Self.Width - 2) / 8)
+                  Width: =Parent.Width - 2
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                Children:
+                  - rectProcKpiPunto:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        Fill: =ColorValue(ThisItem.Hex)
+                        Height: =8
+                        Width: =8
+                        X: =14
+                        Y: =15
+                  - lblProcKpiTit:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =ColorValue(hexMuted)
+                        FontWeight: =FontWeight.Semibold
+                        Height: =22
+                        PaddingLeft: =0
+                        Size: =8
+                        Text: =ThisItem.Titulo
+                        Width: =Parent.TemplateWidth - 34
+                        X: =28
+                        Y: =8
+                  - lblProcKpiVal:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =ColorValue(hexInk)
+                        FontWeight: =FontWeight.Bold
+                        Height: =30
+                        PaddingLeft: =0
+                        Size: =16
+                        Text: =ThisItem.Valor
+                        Width: =Parent.TemplateWidth - 24
+                        X: =14
+                        Y: =30
+                  - rectProcKpiSep:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        Fill: =ColorValue(hexLine)
+                        Height: =Parent.TemplateHeight
+                        Visible: =ThisItem.Orden < 8
+                        Width: =1
+                        X: =Parent.TemplateWidth - 1
+                        Y: =0
+      - galProcCult:
+          Control: Gallery@2.15.0
+          Variant: BrowseLayout_Horizontal_TwoTextOneImageVariant_ver5.0
+          Properties:
+            AlignInContainer: =AlignInContainer.Stretch
+            Height: =36
+            Items: |-
+              =ForAll(
+                  GroupBy(colProcFiltrado, Cultivo, _g) As _x,
+                  {
+                      Cultivo:  _x.Cultivo,
+                      Sets:     CountRows(Distinct(_x._g, SetName)),
+                      Personas: CountRows(Distinct(_x._g, Codigo)),
+                      Mat:      Sum(Filter(_x._g, Estado = "Finalizado"), Mat)
+                  }
+              )
+            ShowScrollbar: =false
+            TemplatePadding: =4
+            TemplateSize: =260
+            Visible: =!IsEmpty(colProcFiltrado)
+            LayoutMinHeight: =0
+            LayoutMinWidth: =0
+          Children:
+            - lblProcCult:
+                Control: Label@2.5.1
+                Properties:
+                  BorderColor: =ColorValue(hexLine)
+                  BorderThickness: =1
+                  Color: =ColorValue(hexInk)
+                  Fill: =RGBA(255, 255, 255, 1)
+                  Height: =Parent.TemplateHeight
+                  PaddingLeft: =14
+                  Size: =9
+                  Text: =ThisItem.Cultivo & "  ·  " & ThisItem.Sets & " sets  ·  " & ThisItem.Personas & " pers.  ·  " & Text(ThisItem.Mat, "[$-es]#.##0") & " mat."
+                  Width: =Parent.TemplateWidth
+                  X: =0
+                  Y: =0
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+            - rectProcCult:
+                Control: Rectangle@2.3.0
+                Properties:
+                  Fill: =ColorValue(fxHexCultivo(fxCultivo(ThisItem.Cultivo)))
+                  Height: =Parent.TemplateHeight - 8
+                  Width: =4
+                  X: =4
+                  Y: =4
+      - conProcTabla:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            AlignInContainer: =AlignInContainer.Stretch
+            BorderColor: =ColorValue(hexLine)
+            BorderThickness: =1
+            Fill: =RGBA(255, 255, 255, 1)
+            FillPortions: =1
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =0
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            RadiusBottomLeft: =10
+            RadiusBottomRight: =10
+            RadiusTopLeft: =10
+            RadiusTopRight: =10
+            LayoutMinHeight: =16
+            LayoutMinWidth: =16
+            Height: =400
+          Children:
+            - hdrProc:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  AlignInContainer: =AlignInContainer.Stretch
+                  Fill: =colDark
+                  FillPortions: =0
+                  Height: =36
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =2
+                  PaddingLeft: =8
+                  PaddingRight: =8
+                  LayoutMinHeight: =16
+                  LayoutMinWidth: =16
+                Children:
+                  - hdrPrFecha:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Left
+                        Color: =RGBA(255, 255, 255, 1)
+                        FillPortions: =7
+                        FontWeight: =FontWeight.Semibold
+                        Height: =34
+                        PaddingLeft: =6
+                        PaddingRight: =6
+                        Size: =8
+                        Text: ="FECHA"
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        Visible: =gProcDesde <> gProcHasta
+                  - hdrPrCod:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Left
+                        Color: =RGBA(255, 255, 255, 1)
+                        FillPortions: =8
+                        FontWeight: =FontWeight.Semibold
+                        Height: =34
+                        PaddingLeft: =6
+                        PaddingRight: =6
+                        Size: =8
+                        Text: ="CÓDIGO"
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                  - hdrPrPer:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Left
+                        Color: =RGBA(255, 255, 255, 1)
+                        FillPortions: =20
+                        FontWeight: =FontWeight.Semibold
+                        Height: =34
+                        PaddingLeft: =6
+                        PaddingRight: =6
+                        Size: =8
+                        Text: ="PERSONA"
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                  - hdrPrSet:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Left
+                        Color: =RGBA(255, 255, 255, 1)
+                        FillPortions: =20
+                        FontWeight: =FontWeight.Semibold
+                        Height: =34
+                        PaddingLeft: =6
+                        PaddingRight: =6
+                        Size: =8
+                        Text: ="SET"
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                  - hdrPrCult:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Left
+                        Color: =RGBA(255, 255, 255, 1)
+                        FillPortions: =9
+                        FontWeight: =FontWeight.Semibold
+                        Height: =34
+                        PaddingLeft: =6
+                        PaddingRight: =6
+                        Size: =8
+                        Text: ="CULTIVO"
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                  - hdrPrGen:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Left
+                        Color: =RGBA(255, 255, 255, 1)
+                        FillPortions: =6
+                        FontWeight: =FontWeight.Semibold
+                        Height: =34
+                        PaddingLeft: =6
+                        PaddingRight: =6
+                        Size: =8
+                        Text: ="GEN."
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                  - hdrPrMct:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Left
+                        Color: =RGBA(255, 255, 255, 1)
+                        FillPortions: =6
+                        FontWeight: =FontWeight.Semibold
+                        Height: =34
+                        PaddingLeft: =6
+                        PaddingRight: =6
+                        Size: =8
+                        Text: ="MCT"
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                  - hdrPrInv:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Left
+                        Color: =RGBA(255, 255, 255, 1)
+                        FillPortions: =6
+                        FontWeight: =FontWeight.Semibold
+                        Height: =34
+                        PaddingLeft: =6
+                        PaddingRight: =6
+                        Size: =8
+                        Text: ="INV."
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                  - hdrPrSub:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Left
+                        Color: =RGBA(255, 255, 255, 1)
+                        FillPortions: =11
+                        FontWeight: =FontWeight.Semibold
+                        Height: =34
+                        PaddingLeft: =6
+                        PaddingRight: =6
+                        Size: =8
+                        Text: ="SUBACT."
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                  - hdrPrMat:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Right
+                        Color: =RGBA(255, 255, 255, 1)
+                        FillPortions: =9
+                        FontWeight: =FontWeight.Semibold
+                        Height: =34
+                        PaddingLeft: =6
+                        PaddingRight: =6
+                        Size: =8
+                        Text: ="MATERIALES"
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                  - hdrPrIni:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Left
+                        Color: =RGBA(255, 255, 255, 1)
+                        FillPortions: =6
+                        FontWeight: =FontWeight.Semibold
+                        Height: =34
+                        PaddingLeft: =6
+                        PaddingRight: =6
+                        Size: =8
+                        Text: ="INICIO"
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                  - hdrPrFin:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Left
+                        Color: =RGBA(255, 255, 255, 1)
+                        FillPortions: =6
+                        FontWeight: =FontWeight.Semibold
+                        Height: =34
+                        PaddingLeft: =6
+                        PaddingRight: =6
+                        Size: =8
+                        Text: ="FIN"
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                  - hdrPrHoras:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Right
+                        Color: =RGBA(255, 255, 255, 1)
+                        FillPortions: =7
+                        FontWeight: =FontWeight.Semibold
+                        Height: =34
+                        PaddingLeft: =6
+                        PaddingRight: =6
+                        Size: =8
+                        Text: ="HORAS"
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                  - hdrPrEstado:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        Color: =RGBA(255, 255, 255, 1)
+                        FontWeight: =FontWeight.Semibold
+                        Height: =34
+                        Size: =8
+                        Text: ="ESTADO"
+                        Width: =96
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                  - hdrPrCom:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =RGBA(255, 255, 255, 1)
+                        FillPortions: =18
+                        FontWeight: =FontWeight.Semibold
+                        Height: =34
+                        PaddingLeft: =6
+                        Size: =8
+                        Text: ="COMENTARIOS"
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+            - conProcVacio:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  AlignInContainer: =AlignInContainer.Stretch
+                  FillPortions: =0
+                  Height: =120
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =8
+                  LayoutJustifyContent: =LayoutJustifyContent.Center
+                  Visible: =IsEmpty(colProcVista)
+                  LayoutMinHeight: =16
+                  LayoutMinWidth: =16
+                Children:
+                  - lblProcVacio:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =ColorValue(hexMuted)
+                        Size: =10
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        Align: =Align.Center
+                        AlignInContainer: =AlignInContainer.Stretch
+                        Height: =30
+                        Text: ="No hay registros de " & JobProcesos & If(gProcDesde = gProcHasta, " en este día.", " en este rango.")
+                  - btnProcIrUlt:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderThickness: =0
+                        Color: =RGBA(255, 255, 255, 1)
+                        Fill: =colDark
+                        HoverColor: =RGBA(255, 255, 255, 1)
+                        HoverFill: =ColorFade(colDark, -0.12)
+                        RadiusBottomLeft: =6
+                        RadiusBottomRight: =6
+                        RadiusTopLeft: =6
+                        RadiusTopRight: =6
+                        FontWeight: =FontWeight.Semibold
+                        Height: =34
+                        OnSelect: |-
+                          =Set(gProcRng, "");
+                          Set(gProcDesde, gProcUlt);
+                          Set(gProcHasta, gProcUlt);
+                          Reset(dpProcDesde); Reset(dpProcHasta);
+                          Select(btnCargarProc)
+                        Size: =9
+                        Text: ="Ir al último día con registros (" & Text(gProcUlt, "[$-es]dd/mm/yyyy") & ")"
+                        Width: =290
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        Visible: =!IsBlank(gProcUlt) And gProcUlt <> gProcDesde
+            - galProc:
+                Control: Gallery@2.15.0
+                Variant: BrowseLayout_Vertical_OneTextVariant_ver5.0
+                Properties:
+                  AlignInContainer: =AlignInContainer.Stretch
+                  FillPortions: =1
+                  Items: =colProcVista
+                  OnSelect: =If(Not(ThisItem.EsDia), Set(gProcSel, ThisItem); Set(varPopProcDet, true))
+                  ShowScrollbar: =true
+                  TemplatePadding: =0
+                  TemplateSize: =39
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                Children:
+                  - conFilaDia:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        Fill: =ColorValue(hexSurface2)
+                        Height: =Parent.TemplateHeight
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        PaddingLeft: =10
+                        Visible: =ThisItem.EsDia
+                        Width: =Parent.TemplateWidth
+                        X: =0
+                        Y: =0
+                      Children:
+                        - lblFilaDia:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =ColorValue(hexInk)
+                              Size: =9
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                              FillPortions: =1
+                              FontWeight: =FontWeight.Bold
+                              Height: =30
+                              Text: =ThisItem.DiaTxt
+                  - conFilaProc:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        Fill: =RGBA(255, 255, 255, 1)
+                        Height: =Parent.TemplateHeight - 1
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =2
+                        PaddingLeft: =8
+                        PaddingRight: =8
+                        Visible: =Not(ThisItem.EsDia)
+                        Width: =Parent.TemplateWidth
+                        X: =0
+                        Y: =0
+                      Children:
+                        - lblPrFecha:
+                            Control: Label@2.5.1
+                            Properties:
+                              Align: =Align.Left
+                              Color: =ColorValue(hexInk)
+                              FillPortions: =7
+                              FontWeight: =FontWeight.Normal
+                              Height: =38
+                              PaddingLeft: =6
+                              PaddingRight: =6
+                              Size: =9
+                              Text: =ThisItem.FechaTxt
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                              Visible: =gProcDesde <> gProcHasta
+                        - lblPrCod:
+                            Control: Label@2.5.1
+                            Properties:
+                              Align: =Align.Left
+                              Color: =ColorValue(hexInk)
+                              FillPortions: =8
+                              FontWeight: =FontWeight.Normal
+                              Height: =38
+                              PaddingLeft: =6
+                              PaddingRight: =6
+                              Size: =9
+                              Text: =ThisItem.Codigo
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                        - lblPrPer:
+                            Control: Label@2.5.1
+                            Properties:
+                              Align: =Align.Left
+                              Color: =ColorValue(hexInk)
+                              FillPortions: =20
+                              Height: =38
+                              PaddingLeft: =6
+                              PaddingRight: =6
+                              Size: =9
+                              Text: =ThisItem.Persona
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                              FontWeight: =FontWeight.Semibold
+                        - lblPrSet:
+                            Control: Label@2.5.1
+                            Properties:
+                              Align: =Align.Left
+                              Color: =ColorValue(hexInk)
+                              FillPortions: =20
+                              FontWeight: =FontWeight.Normal
+                              Height: =38
+                              PaddingLeft: =6
+                              PaddingRight: =6
+                              Size: =9
+                              Text: =ThisItem.SetName
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                        - lblPrCult:
+                            Control: Label@2.5.1
+                            Properties:
+                              Align: =Align.Left
+                              Color: =ColorValue(hexInk)
+                              FillPortions: =9
+                              FontWeight: =FontWeight.Normal
+                              Height: =38
+                              PaddingLeft: =6
+                              PaddingRight: =6
+                              Size: =9
+                              Text: =ThisItem.Cultivo
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                        - lblPrGen:
+                            Control: Label@2.5.1
+                            Properties:
+                              Align: =Align.Left
+                              Color: =ColorValue(hexInk)
+                              FillPortions: =6
+                              FontWeight: =FontWeight.Normal
+                              Height: =38
+                              PaddingLeft: =6
+                              PaddingRight: =6
+                              Size: =9
+                              Text: =ThisItem.Generacion
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                        - lblPrMct:
+                            Control: Label@2.5.1
+                            Properties:
+                              Align: =Align.Left
+                              Color: =ColorValue(hexInk)
+                              FillPortions: =6
+                              FontWeight: =FontWeight.Normal
+                              Height: =38
+                              PaddingLeft: =6
+                              PaddingRight: =6
+                              Size: =9
+                              Text: =ThisItem.Mct
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                        - lblPrInv:
+                            Control: Label@2.5.1
+                            Properties:
+                              Align: =Align.Left
+                              Color: =ColorValue(hexInk)
+                              FillPortions: =6
+                              FontWeight: =FontWeight.Normal
+                              Height: =38
+                              PaddingLeft: =6
+                              PaddingRight: =6
+                              Size: =9
+                              Text: =ThisItem.Invernadero
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                        - lblPrSub:
+                            Control: Label@2.5.1
+                            Properties:
+                              Align: =Align.Left
+                              Color: =ColorValue(hexInk)
+                              FillPortions: =11
+                              FontWeight: =FontWeight.Normal
+                              Height: =38
+                              PaddingLeft: =6
+                              PaddingRight: =6
+                              Size: =9
+                              Text: =If(ThisItem.SubAct = "(sin subactividad)", "—", ThisItem.SubAct)
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                        - lblPrMat:
+                            Control: Label@2.5.1
+                            Properties:
+                              Align: =Align.Right
+                              Color: =ColorValue(hexInk)
+                              FillPortions: =9
+                              FontWeight: =FontWeight.Normal
+                              Height: =38
+                              PaddingLeft: =6
+                              PaddingRight: =6
+                              Size: =9
+                              Text: =If(ThisItem.Estado = "Finalizado", Text(ThisItem.Mat, "[$-es]#.##0"), "—")
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                        - lblPrIni:
+                            Control: Label@2.5.1
+                            Properties:
+                              Align: =Align.Left
+                              Color: =ColorValue(hexInk)
+                              FillPortions: =6
+                              FontWeight: =FontWeight.Normal
+                              Height: =38
+                              PaddingLeft: =6
+                              PaddingRight: =6
+                              Size: =9
+                              Text: =ThisItem.HoraIni
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                        - lblPrFin:
+                            Control: Label@2.5.1
+                            Properties:
+                              Align: =Align.Left
+                              Color: =ColorValue(hexInk)
+                              FillPortions: =6
+                              FontWeight: =FontWeight.Normal
+                              Height: =38
+                              PaddingLeft: =6
+                              PaddingRight: =6
+                              Size: =9
+                              Text: =ThisItem.HoraFin
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                        - lblPrHoras:
+                            Control: Label@2.5.1
+                            Properties:
+                              Align: =Align.Right
+                              Color: =ColorValue(hexInk)
+                              FillPortions: =7
+                              FontWeight: =FontWeight.Normal
+                              Height: =38
+                              PaddingLeft: =6
+                              PaddingRight: =6
+                              Size: =9
+                              Text: =If(ThisItem.Estado = "Finalizado", Text(ThisItem.Horas, "[$-es]0,00"), "en curso")
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                        - lblPrEstado:
+                            Control: Label@2.5.1
+                            Properties:
+                              Align: =Align.Center
+                              AlignInContainer: =AlignInContainer.Center
+                              Color: =If(ThisItem.Estado = "Finalizado", ColorValue(hexLeafDark), ColorValue("#9A6312"))
+                              Fill: =If(ThisItem.Estado = "Finalizado", ColorValue(hexLeafSoft), ColorValue(hexAmberSoft))
+                              FontWeight: =FontWeight.Bold
+                              Height: =24
+                              Size: =8
+                              Text: =ThisItem.Estado
+                              Width: =90
+                              RadiusBottomLeft: =12
+                              RadiusBottomRight: =12
+                              RadiusTopLeft: =12
+                              RadiusTopRight: =12
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                        - lblPrCom:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =If(IsBlank(ThisItem.Comentarios), ColorValue(hexFaint), ColorValue("#8A5A0C"))
+                              FillPortions: =18
+                              Height: =38
+                              PaddingLeft: =6
+                              Size: =8
+                              Text: =If(IsBlank(ThisItem.Comentarios), "—", "💬 " & ThisItem.Comentarios)
+                              Tooltip: =ThisItem.Comentarios
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                  - rectProcLinea:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        Fill: =ColorValue(hexLine)
+                        Height: =1
+                        Width: =Parent.TemplateWidth
+                        X: =0
+                        Y: =Parent.TemplateHeight - 1
+      - btnArmarProcVista:
+          Control: Classic/Button@2.2.0
+          Properties:
+            OnSelect: |-
+              =ClearCollect(
+                  colProcFiltrado,
+                  Filter(
+                      colProc,
+                      gProcEst = "Todos" Or IsBlank(gProcEst) Or Estado = gProcEst,
+                      IsEmpty(colProcSubSel) Or SubAct in colProcSubSel.Valor,
+                      IsBlank(Trim(txtProcBuscar.Text)) Or Lower(Trim(txtProcBuscar.Text)) in Lower(Persona & " " & Codigo & " " & SetName & " " & SubAct & " " & Comentarios)
+                  )
+              );
+              If(
+                  gProcDesde = gProcHasta,
+                  ClearCollect(colProcVista, AddColumns(Sort(colProcFiltrado, Fecha, SortOrder.Ascending), EsDia, false, DiaTxt, "")),
+                  Clear(colProcVista);
+                  ForAll(
+                      Sort(Distinct(colProcFiltrado, Dia), Value, SortOrder.Descending) As _d,
+                      With(
+                          { _L: Filter(colProcFiltrado, Dia = _d.Value) },
+                          Collect(
+                              colProcVista,
+                              First(
+                                  AddColumns(
+                                      _L,
+                                      EsDia, true,
+                                      DiaTxt, Proper(Text(_d.Value, "[$-es]dddd")) & " " & Text(_d.Value, "[$-es]dd/mm/yyyy") & "   ·   " &
+                                              CountRows(_L) & " registro(s)   ·   " &
+                                              CountRows(Filter(_L, Estado = "Finalizado")) & " finalizado(s)   ·   " &
+                                              CountRows(Filter(_L, Estado = "En Proceso")) & " en proceso"
+                                  )
+                              )
+                          );
+                          Collect(colProcVista, AddColumns(Sort(_L, Fecha, SortOrder.Ascending), EsDia, false, DiaTxt, ""))
+                      )
+                  )
+              )
+            Text: =""
+            Visible: =false
+            X: =40
+            Y: =40
+            LayoutMinHeight: =16
+            LayoutMinWidth: =16

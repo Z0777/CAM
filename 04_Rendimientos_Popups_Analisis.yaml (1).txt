@@ -1,0 +1,745 @@
+- conPopFiltGlobal:
+    Control: GroupContainer@1.5.0
+    Variant: ManualLayout
+    Properties:
+      Fill: =RGBA(16, 30, 44, 0.55)
+      Height: =Parent.Height
+      Visible: =varPopFiltGlobal
+      Width: =Parent.Width
+      X: =0
+      Y: =0
+    Children:
+      - conFiltCard:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Fill: =RGBA(255, 255, 255, 1)
+            Height: =Min(580, Parent.Height - 24)
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Vertical
+            Width: =Min(920, Parent.Width - 24)
+            X: =(Parent.Width - Self.Width) / 2
+            Y: =(Parent.Height - Self.Height) / 2
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            LayoutMinHeight: =16
+            LayoutMinWidth: =16
+          Children:
+            - conFiltHead:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  AlignInContainer: =AlignInContainer.Stretch
+                  FillPortions: =0
+                  Height: =52
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  PaddingLeft: =16
+                  PaddingRight: =12
+                  LayoutMinHeight: =16
+                  LayoutMinWidth: =16
+                Children:
+                  - lblFiltTit:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =ColorValue(hexInk)
+                        Size: =12
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        FillPortions: =1
+                        FontWeight: =FontWeight.Bold
+                        Height: =30
+                        Text: ="⚙ Filtros del análisis"
+                  - icoFiltTitX:
+                      Control: ModernIcon@1.1.3
+                      Properties:
+                        Height: =26
+                        Icon: ="Dismiss"
+                        IconColor: =ColorValue(hexMuted)
+                        OnSelect: =Set(varPopFiltGlobal, false)
+                        Width: =26
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+            - conFiltBody:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  AlignInContainer: =AlignInContainer.Stretch
+                  BorderColor: =ColorValue(hexLine)
+                  BorderThickness: =1
+                  FillPortions: =1
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutMinHeight: =16
+                  LayoutMinWidth: =16
+                Children:
+                  - galFiltCat:
+                      Control: Gallery@2.15.0
+                      Variant: BrowseLayout_Vertical_OneTextVariant_ver5.0
+                      Properties:
+                        Fill: =ColorValue(hexSurface2)
+                        Items: |-
+                          =Table(
+                              { Cat: "Pers", Etq: "Persona" },
+                              { Cat: "Act", Etq: "Actividad" },
+                              { Cat: "SubAct", Etq: "Subactividad" },
+                              { Cat: "Cult", Etq: "Cultivo" },
+                              { Cat: "Gen", Etq: "Generación" },
+                              { Cat: "Mct", Etq: "MCT" },
+                              { Cat: "Prog", Etq: "Programa" },
+                              { Cat: "Trial", Etq: "Trial" },
+                              { Cat: "Op", Etq: "Tipo op." }
+                          )
+                        OnSelect: =Set(gFiltCat, ThisItem.Cat); Select(btnFiltCargarVals)
+                        ShowScrollbar: =false
+                        TemplatePadding: =0
+                        TemplateSize: =40
+                        Width: =If(Parent.Width >= 640, 200, 130)
+                        AlignInContainer: =AlignInContainer.Stretch
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                      Children:
+                        - lblFiltCatEtq:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =ColorValue(hexInk)
+                              Fill: =If(ThisItem.Cat = gFiltCat, RGBA(255, 255, 255, 1), RGBA(0, 0, 0, 0))
+                              FontWeight: =If(ThisItem.Cat = gFiltCat, FontWeight.Bold, FontWeight.Normal)
+                              Height: =Parent.TemplateHeight - 6
+                              PaddingLeft: =12
+                              Size: =10
+                              Text: =ThisItem.Etq
+                              Width: =Parent.TemplateWidth - 12
+                              X: =6
+                              Y: =3
+                              RadiusBottomLeft: =6
+                              RadiusBottomRight: =6
+                              RadiusTopLeft: =6
+                              RadiusTopRight: =6
+                        - lblFiltCatN:
+                            Control: Label@2.5.1
+                            Properties:
+                              Align: =Align.Center
+                              Color: =RGBA(255, 255, 255, 1)
+                              Fill: =ColorValue(hexInfo)
+                              FontWeight: =FontWeight.Bold
+                              Height: =20
+                              Size: =8
+                              Text: =CountRows(Filter(colFiltDraft, Cat = ThisItem.Cat))
+                              Visible: =CountRows(Filter(colFiltDraft, Cat = ThisItem.Cat)) > 0
+                              Width: =30
+                              X: =Parent.TemplateWidth - 42
+                              Y: =10
+                              RadiusBottomLeft: =10
+                              RadiusBottomRight: =10
+                              RadiusTopLeft: =10
+                              RadiusTopRight: =10
+                  - conFiltDer:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        FillPortions: =1
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =8
+                        PaddingBottom: =10
+                        PaddingLeft: =12
+                        PaddingRight: =12
+                        PaddingTop: =10
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                      Children:
+                        - conFiltBusca:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              FillPortions: =0
+                              Height: =36
+                              LayoutAlignItems: =LayoutAlignItems.Stretch
+                              LayoutDirection: =LayoutDirection.Horizontal
+                              LayoutGap: =6
+                              AlignInContainer: =AlignInContainer.Stretch
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                            Children:
+                              - txtFiltBuscar:
+                                  Control: Classic/TextInput@2.3.2
+                                  Properties:
+                                    BorderColor: =ColorValue(hexLine)
+                                    BorderThickness: =1
+                                    Default: =""
+                                    DelayOutput: =true
+                                    FillPortions: =1
+                                    HintText: |-
+                                      ="Buscar " & Lower(LookUp(Table(     { Cat: "Pers", Etq: "Persona" },     { Cat: "Act", Etq: "Actividad" },     { Cat: "SubAct", Etq: "Subactividad" },     { Cat: "Cult", Etq: "Cultivo" },     { Cat: "Gen", Etq: "Generación" },     { Cat: "Mct", Etq: "MCT" },     { Cat: "Prog", Etq: "Programa" },     { Cat: "Trial", Etq: "Trial" },     { Cat: "Op", Etq: "Tipo op." } ), Cat = gFiltCat).Etq) & "…"
+                                    Size: =10
+                                    RadiusBottomLeft: =6
+                                    RadiusBottomRight: =6
+                                    RadiusTopLeft: =6
+                                    RadiusTopRight: =6
+                                    LayoutMinHeight: =16
+                                    LayoutMinWidth: =16
+                              - btnFiltTodos:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderColor: =ColorValue(hexLine)
+                                    BorderThickness: =1
+                                    Color: =ColorValue(hexInk)
+                                    Fill: =RGBA(255, 255, 255, 1)
+                                    HoverColor: =ColorValue(hexInk)
+                                    HoverFill: =ColorValue(hexSurface2)
+                                    RadiusBottomLeft: =6
+                                    RadiusBottomRight: =6
+                                    RadiusTopLeft: =6
+                                    RadiusTopRight: =6
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =36
+                                    OnSelect: |-
+                                      =RemoveIf(colFiltDraft, Cat = gFiltCat);
+                                      Collect(colFiltDraft, ForAll(Filter(colFiltVals, (IsBlank(Trim(txtFiltBuscar.Text)) Or Lower(Trim(txtFiltBuscar.Text)) in Lower(Valor))) As _x, { Cat: gFiltCat, Valor: _x.Valor }))
+                                    Size: =9
+                                    Text: ="Todos"
+                                    Width: =80
+                                    LayoutMinHeight: =16
+                                    LayoutMinWidth: =16
+                              - btnFiltNinguno:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderColor: =ColorValue(hexLine)
+                                    BorderThickness: =1
+                                    Color: =ColorValue(hexInk)
+                                    Fill: =RGBA(255, 255, 255, 1)
+                                    HoverColor: =ColorValue(hexInk)
+                                    HoverFill: =ColorValue(hexSurface2)
+                                    RadiusBottomLeft: =6
+                                    RadiusBottomRight: =6
+                                    RadiusTopLeft: =6
+                                    RadiusTopRight: =6
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =36
+                                    OnSelect: =RemoveIf(colFiltDraft, Cat = gFiltCat)
+                                    Size: =9
+                                    Text: ="Ninguno"
+                                    Width: =86
+                                    LayoutMinHeight: =16
+                                    LayoutMinWidth: =16
+                        - galFiltVals:
+                            Control: Gallery@2.15.0
+                            Variant: BrowseLayout_Vertical_OneTextVariant_ver5.0
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Stretch
+                              BorderColor: =ColorValue(hexLine)
+                              BorderThickness: =1
+                              FillPortions: =1
+                              Items: =Sort(Filter(colFiltVals, (IsBlank(Trim(txtFiltBuscar.Text)) Or Lower(Trim(txtFiltBuscar.Text)) in Lower(Valor))), Valor, SortOrder.Ascending)
+                              OnSelect: |-
+                                =If(
+                                    !IsBlank(LookUp(colFiltDraft, Cat = gFiltCat And Valor = ThisItem.Valor)),
+                                    RemoveIf(colFiltDraft, Cat = gFiltCat And Valor = ThisItem.Valor),
+                                    Collect(colFiltDraft, { Cat: gFiltCat, Valor: ThisItem.Valor })
+                                )
+                              ShowScrollbar: =true
+                              TemplatePadding: =0
+                              TemplateSize: =36
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                            Children:
+                              - lblFiltValFondo:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Fill: =If(!IsBlank(LookUp(colFiltDraft, Cat = gFiltCat And Valor = ThisItem.Valor)), ColorValue(hexInfoSoft), RGBA(255, 255, 255, 1))
+                                    Height: =Parent.TemplateHeight - 1
+                                    Text: =""
+                                    Width: =Parent.TemplateWidth
+                                    X: =0
+                                    Y: =0
+                              - lblFiltValCheck:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Align: =Align.Center
+                                    Color: =If(!IsBlank(LookUp(colFiltDraft, Cat = gFiltCat And Valor = ThisItem.Valor)), ColorValue(hexInfo), ColorValue(hexFaint))
+                                    Height: =Parent.TemplateHeight
+                                    Size: =12
+                                    Text: =If(!IsBlank(LookUp(colFiltDraft, Cat = gFiltCat And Valor = ThisItem.Valor)), "☑", "☐")
+                                    Width: =34
+                                    X: =4
+                                    Y: =0
+                              - lblFiltVal:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Color: =ColorValue(hexInk)
+                                    FontWeight: =If(!IsBlank(LookUp(colFiltDraft, Cat = gFiltCat And Valor = ThisItem.Valor)), FontWeight.Semibold, FontWeight.Normal)
+                                    Height: =Parent.TemplateHeight
+                                    Size: =10
+                                    Text: =ThisItem.Valor
+                                    Width: =Parent.TemplateWidth - 120
+                                    X: =38
+                                    Y: =0
+                              - lblFiltValN:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Align: =Align.Right
+                                    Color: =ColorValue(hexFaint)
+                                    Height: =Parent.TemplateHeight
+                                    Size: =8
+                                    Text: =ThisItem.N & " reg."
+                                    Width: =70
+                                    X: =Parent.TemplateWidth - 80
+                                    Y: =0
+                              - rectFiltValLinea:
+                                  Control: Rectangle@2.3.0
+                                  Properties:
+                                    Fill: =ColorValue(hexLine)
+                                    Height: =1
+                                    Width: =Parent.TemplateWidth
+                                    X: =0
+                                    Y: =Parent.TemplateHeight - 1
+            - conFiltFoot:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  AlignInContainer: =AlignInContainer.Stretch
+                  Fill: =ColorValue(hexSurface2)
+                  FillPortions: =0
+                  Height: =58
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =10
+                  LayoutJustifyContent: =LayoutJustifyContent.End
+                  PaddingLeft: =16
+                  PaddingRight: =16
+                  LayoutMinHeight: =16
+                  LayoutMinWidth: =16
+                Children:
+                  - lblFiltResumen:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =ColorValue(hexMuted)
+                        Size: =9
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        FillPortions: =1
+                        Height: =30
+                        Text: =CountRows(colFiltDraft) & " seleccionado(s)"
+                  - btnFiltLimpiar:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =ColorValue(hexLine)
+                        BorderThickness: =1
+                        Color: =ColorValue(hexInk)
+                        Fill: =RGBA(255, 255, 255, 1)
+                        HoverColor: =ColorValue(hexInk)
+                        HoverFill: =ColorValue(hexSurface2)
+                        RadiusBottomLeft: =6
+                        RadiusBottomRight: =6
+                        RadiusTopLeft: =6
+                        RadiusTopRight: =6
+                        FontWeight: =FontWeight.Semibold
+                        Height: =36
+                        OnSelect: =Clear(colFiltDraft)
+                        Size: =10
+                        Text: ="Limpiar filtros"
+                        Width: =130
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                  - btnFiltAplicar:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderThickness: =0
+                        Color: =RGBA(255, 255, 255, 1)
+                        Fill: =ColorValue(hexInfo)
+                        HoverColor: =RGBA(255, 255, 255, 1)
+                        HoverFill: =ColorFade(ColorValue(hexInfo), -0.12)
+                        RadiusBottomLeft: =6
+                        RadiusBottomRight: =6
+                        RadiusTopLeft: =6
+                        RadiusTopRight: =6
+                        FontWeight: =FontWeight.Semibold
+                        Height: =36
+                        OnSelect: |-
+                          =ClearCollect(colFiltroPers, ForAll(Filter(colFiltDraft, Cat = "Pers") As _x, { Valor: _x.Valor }));
+                          ClearCollect(colFiltroAct, ForAll(Filter(colFiltDraft, Cat = "Act") As _x, { Valor: _x.Valor }));
+                          ClearCollect(colFiltroSubAct, ForAll(Filter(colFiltDraft, Cat = "SubAct") As _x, { Valor: _x.Valor }));
+                          ClearCollect(colFiltroCult, ForAll(Filter(colFiltDraft, Cat = "Cult") As _x, { Valor: _x.Valor }));
+                          ClearCollect(colFiltroGen, ForAll(Filter(colFiltDraft, Cat = "Gen") As _x, { Valor: _x.Valor }));
+                          ClearCollect(colFiltroMct, ForAll(Filter(colFiltDraft, Cat = "Mct") As _x, { Valor: _x.Valor }));
+                          ClearCollect(colFiltroProg, ForAll(Filter(colFiltDraft, Cat = "Prog") As _x, { Valor: _x.Valor }));
+                          ClearCollect(colFiltroTrial, ForAll(Filter(colFiltDraft, Cat = "Trial") As _x, { Valor: _x.Valor }));
+                          ClearCollect(colFiltroOp, ForAll(Filter(colFiltDraft, Cat = "Op") As _x, { Valor: _x.Valor }));
+                          Set(varPopFiltGlobal, false);
+                          Select(btnRecalcGlobal)
+                        Size: =10
+                        Text: ="Aplicar"
+                        Width: =130
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+- conPopMetasGlobal:
+    Control: GroupContainer@1.5.0
+    Variant: ManualLayout
+    Properties:
+      Fill: =RGBA(16, 30, 44, 0.55)
+      Height: =Parent.Height
+      Visible: =varPopMetasGlobal
+      Width: =Parent.Width
+      X: =0
+      Y: =0
+    Children:
+      - conMetasCard:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Fill: =RGBA(255, 255, 255, 1)
+            Height: =Min(400, Parent.Height - 24)
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Vertical
+            Width: =Min(560, Parent.Width - 24)
+            X: =(Parent.Width - Self.Width) / 2
+            Y: =(Parent.Height - Self.Height) / 2
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            LayoutMinHeight: =16
+            LayoutMinWidth: =16
+          Children:
+            - conMetasHead:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  AlignInContainer: =AlignInContainer.Stretch
+                  FillPortions: =0
+                  Height: =52
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  PaddingLeft: =16
+                  PaddingRight: =12
+                  LayoutMinHeight: =16
+                  LayoutMinWidth: =16
+                Children:
+                  - lblMetasTit:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =ColorValue(hexInk)
+                        Size: =12
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        FillPortions: =1
+                        FontWeight: =FontWeight.Bold
+                        Height: =30
+                        Text: ="⚙ Metas de referencia (P25 · P75 · P90)"
+                  - icoMetasTitX:
+                      Control: ModernIcon@1.1.3
+                      Properties:
+                        Height: =26
+                        Icon: ="Dismiss"
+                        IconColor: =ColorValue(hexMuted)
+                        OnSelect: =Set(varPopMetasGlobal, false)
+                        Width: =26
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+            - conMetasBody:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  AlignInContainer: =AlignInContainer.Stretch
+                  FillPortions: =1
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =10
+                  PaddingBottom: =12
+                  PaddingLeft: =16
+                  PaddingRight: =16
+                  PaddingTop: =8
+                  LayoutMinHeight: =16
+                  LayoutMinWidth: =16
+                Children:
+                  - lblMetasNota:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =ColorValue(hexText)
+                        Size: =10
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        AutoHeight: =true
+                        AlignInContainer: =AlignInContainer.Stretch
+                        Text: ="Las metas se calculan con el historial (por defecto los últimos 180 días), no con el rango del análisis. Por eso estas fechas están aquí."
+                  - conMetasFechas:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        FillPortions: =0
+                        Height: =40
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =8
+                        AlignInContainer: =AlignInContainer.Stretch
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                      Children:
+                        - lblMetasDesde:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =ColorValue(hexMuted)
+                              Size: =9
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                              Width: =100
+                              Height: =30
+                              Text: ="Historial desde"
+                        - dpMetaDesde:
+                            Control: ModernDatePicker@1.0.2
+                            Properties:
+                              DefaultDate: =DateAdd(Today(), -180, TimeUnit.Days)
+                              Format: ="dd/mm/yyyy"
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                              Visible: |-
+                                =true
+                              Width: |-
+                                =160
+                        - lblMetasHasta:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =ColorValue(hexMuted)
+                              Size: =9
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                              Align: =Align.Center
+                              Width: =44
+                              Height: =30
+                              Text: ="hasta"
+                        - dpMetaHasta:
+                            Control: ModernDatePicker@1.0.2
+                            Properties:
+                              DefaultDate: =Today()
+                              Format: ="dd/mm/yyyy"
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                              Visible: |-
+                                =true
+                              Width: |-
+                                =160
+                  - lblMetasEstado:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =ColorValue(hexInk)
+                        Size: =10
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        AutoHeight: =true
+                        Fill: =ColorValue(hexSurface2)
+                        PaddingLeft: =10
+                        PaddingTop: =8
+                        PaddingBottom: =8
+                        AlignInContainer: =AlignInContainer.Stretch
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Text: |-
+                          ="Último cálculo: " & If(IsBlank(First(Sort(colRendCat, FechaCalculo, SortOrder.Descending)).FechaCalculo), "—", Text(First(Sort(colRendCat, FechaCalculo, SortOrder.Descending)).FechaCalculo, "[$-es]dd/mm/yyyy hh:mm")) &
+                          Char(10) & "Combinaciones: " & CountRows(colRendCat) & "   ·   " &
+                          CountRows(Filter(colRendCat, Confiabilidad = "Alta")) & " Alta · " &
+                          CountRows(Filter(colRendCat, Confiabilidad = "Media")) & " Media · " &
+                          CountRows(Filter(colRendCat, Confiabilidad = "Baja")) & " Baja"
+                  - lblMetasAviso:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =ColorValue(hexMuted)
+                        Size: =9
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        Height: =24
+                        AlignInContainer: =AlignInContainer.Stretch
+                        Text: |-
+                          ="Puede tardar 1–2 minutos: se leen los registros día por día."
+            - conMetasFoot:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  AlignInContainer: =AlignInContainer.Stretch
+                  Fill: =ColorValue(hexSurface2)
+                  FillPortions: =0
+                  Height: =58
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =10
+                  LayoutJustifyContent: =LayoutJustifyContent.End
+                  PaddingLeft: =16
+                  PaddingRight: =16
+                  LayoutMinHeight: =16
+                  LayoutMinWidth: =16
+                Children:
+                  - btnMetasCerrar:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =ColorValue(hexLine)
+                        BorderThickness: =1
+                        Color: =ColorValue(hexInk)
+                        Fill: =RGBA(255, 255, 255, 1)
+                        HoverColor: =ColorValue(hexInk)
+                        HoverFill: =ColorValue(hexSurface2)
+                        RadiusBottomLeft: =6
+                        RadiusBottomRight: =6
+                        RadiusTopLeft: =6
+                        RadiusTopRight: =6
+                        FontWeight: =FontWeight.Semibold
+                        Height: =36
+                        OnSelect: =Set(varPopMetasGlobal, false)
+                        Size: =10
+                        Text: ="Cerrar"
+                        Width: =110
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                  - btnCalcMetasRef:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        FontWeight: |-
+                          =FontWeight.Semibold
+                        Height: |-
+                          =36
+                        Color: =colBlanco
+                        Fill: =colDark
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        OnSelect: "=Notify(\"⏳ Recalculando metas: se leen los registros día por día, puede tardar 1–2 minutos…\", NotificationType.Information);\nSet(gMetaDesde, Coalesce(dpMetaDesde.SelectedDate, DateAdd(Today(), -180, TimeUnit.Days)));\nSet(gMetaHasta, DateAdd(Coalesce(dpMetaHasta.SelectedDate, Today()), 1, TimeUnit.Days));\n \nClear(colMetaBruto);\nForAll(\n    Sequence(DateDiff(gMetaDesde, gMetaHasta, TimeUnit.Days), 0) As _dia,\n    With(\n        { _f: DateAdd(gMetaDesde, _dia.Value, TimeUnit.Days) },\n        Collect(\n            colMetaBruto,\n            ForAll(\n                Filter(\n                    REGISTRO_PERSONAL1,\n                    Estado.Value = \"Finalizado\",\n                    FechaInicio >= _f,\n                    FechaInicio < DateAdd(_f, 1, TimeUnit.Days)\n                ) As _r,\n                With(\n                    {\n                        _h: If(Coalesce(_r.HorasTotales, 0) > 0, _r.HorasTotales, If(IsBlank(_r.FechaFin), 0, Round(DateDiff(_r.FechaInicio, _r.FechaFin, TimeUnit.Minutes) / 60, 2))),\n                        _m: IfError(Value(Coalesce(_r.CantidadMateriales, \"0\")), 0),\n                        _fi: Date(Year(_r.FechaInicio), Month(_r.FechaInicio), Day(_r.FechaInicio)),\n                        _ff: Date(Year(Coalesce(_r.FechaFin, _r.FechaInicio)), Month(Coalesce(_r.FechaFin, _r.FechaInicio)), Day(Coalesce(_r.FechaFin, _r.FechaInicio)))\n                    },\n                    {\n                        Codigo:      Coalesce(_r.CODIGO, \"s/c\"),\n                        Persona:     Coalesce(_r.NombrePersona, \"Sin nombre\"),\n                        SetName:     Coalesce(_r.SetName, \"Sin set\"),\n                        Actividad:   fxTxt(_r.Job),\n                        SubAct:      fxSub(_r.SubActividad.Value),\n                        Gen:         fxTxt(_r.Generation),\n                        Mct:         fxMct(_r.MTC),\n                        Prog:        fxTxt(_r.Program),\n                        TipoOp:      fxTxt(_r.TypeOperation.Value),\n                        Cultivo:     fxTxt(_r.Cultivo),\n                        FechaRaw:    _fi,\n                        MismoDia:    DateDiff(_fi, _ff, TimeUnit.Days) = 0,\n                        Horas:       _h,\n                        Mat:         _m,\n                        Rend:        If(_h > 0, _m / _h, 0)\n                    }\n                )\n            )\n        )\n    )\n);\n \nClearCollect(\n    colMetaDiaExcl,\n    ForAll(\n        Filter(\n            ForAll(\n                GroupBy(colMetaBruto, FechaRaw, Codigo, _d) As _g,\n                {\n                    ClaveDia: Text(_g.FechaRaw, \"[$-es]yyyymmdd\") & \"|\" & _g.Codigo,\n                    HorasDia: Sum(_g._d, Horas)\n                }\n            ),\n            HorasDia > MaxHorasDiaPersona\n        ) As _x,\n        { ClaveDia: _x.ClaveDia }\n    )\n);\n \nClearCollect(\n    colMetaRaw,\n    Filter(\n        ForAll(\n            colMetaBruto As _b,\n            {\n                Codigo: _b.Codigo, Persona: _b.Persona, SetName: _b.SetName,\n                Actividad: _b.Actividad, SubAct: _b.SubAct,\n                Gen: _b.Gen, Mct: _b.Mct, Prog: _b.Prog, TipoOp: _b.TipoOp,\n                Horas: _b.Horas, Mat: _b.Mat, Rend: _b.Rend,\n                MismoDia: _b.MismoDia,\n                DiaOk: Not(\n                    (Text(_b.FechaRaw, \"[$-es]yyyymmdd\") & \"|\" & _b.Codigo) in colMetaDiaExcl.ClaveDia\n                ),\n                MatOk: _b.Mat > 0\n                       Or _b.SetName in SetsSinMaterialOK\n                       Or _b.Actividad in ActividadesSinMaterialOK\n            }\n        ),\n        MismoDia,\n        DiaOk,\n        MatOk,\n        Rend > 0,\n        Horas > 0,\n        Horas <= MaxHorasRegistro\n    )\n);\n \nClearCollect(\n    colMetaLargo,\n    Ungroup(\n        Table(\n            { _t: ForAll(colMetaRaw As r, { Nivel: 1, Clave: fxClave(1, r.Gen, r.Mct, r.Prog, r.TipoOp, r.Actividad, r.SubAct), Actividad: r.Actividad, SubAct: r.SubAct, Gen: r.Gen, Mct: r.Mct, Prog: r.Prog, TipoOp: r.TipoOp, Codigo: r.Codigo, Rend: r.Rend, Horas: r.Horas, Mat: r.Mat }) },\n            { _t: ForAll(colMetaRaw As r, { Nivel: 2, Clave: fxClave(2, r.Gen, r.Mct, r.Prog, r.TipoOp, r.Actividad, r.SubAct), Actividad: r.Actividad, SubAct: r.SubAct, Gen: r.Gen, Mct: r.Mct, Prog: r.Prog, TipoOp: \"*\", Codigo: r.Codigo, Rend: r.Rend, Horas: r.Horas, Mat: r.Mat }) },\n            { _t: ForAll(colMetaRaw As r, { Nivel: 3, Clave: fxClave(3, r.Gen, r.Mct, r.Prog, r.TipoOp, r.Actividad, r.SubAct), Actividad: r.Actividad, SubAct: r.SubAct, Gen: r.Gen, Mct: r.Mct, Prog: \"*\", TipoOp: \"*\", Codigo: r.Codigo, Rend: r.Rend, Horas: r.Horas, Mat: r.Mat }) },\n            { _t: ForAll(colMetaRaw As r, { Nivel: 4, Clave: fxClave(4, r.Gen, r.Mct, r.Prog, r.TipoOp, r.Actividad, r.SubAct), Actividad: r.Actividad, SubAct: r.SubAct, Gen: \"*\", Mct: \"*\", Prog: \"*\", TipoOp: \"*\", Codigo: r.Codigo, Rend: r.Rend, Horas: r.Horas, Mat: r.Mat }) },\n            { _t: ForAll(colMetaRaw As r, { Nivel: 5, Clave: fxClave(5, r.Gen, r.Mct, r.Prog, r.TipoOp, r.Actividad, r.SubAct), Actividad: r.Actividad, SubAct: \"*\", Gen: r.Gen, Mct: r.Mct, Prog: r.Prog, TipoOp: r.TipoOp, Codigo: r.Codigo, Rend: r.Rend, Horas: r.Horas, Mat: r.Mat }) },\n            { _t: ForAll(colMetaRaw As r, { Nivel: 6, Clave: fxClave(6, r.Gen, r.Mct, r.Prog, r.TipoOp, r.Actividad, r.SubAct), Actividad: r.Actividad, SubAct: \"*\", Gen: r.Gen, Mct: r.Mct, Prog: r.Prog, TipoOp: \"*\", Codigo: r.Codigo, Rend: r.Rend, Horas: r.Horas, Mat: r.Mat }) },\n            { _t: ForAll(colMetaRaw As r, { Nivel: 7, Clave: fxClave(7, r.Gen, r.Mct, r.Prog, r.TipoOp, r.Actividad, r.SubAct), Actividad: r.Actividad, SubAct: \"*\", Gen: r.Gen, Mct: r.Mct, Prog: \"*\", TipoOp: \"*\", Codigo: r.Codigo, Rend: r.Rend, Horas: r.Horas, Mat: r.Mat }) },\n            { _t: ForAll(colMetaRaw As r, { Nivel: 8, Clave: fxClave(8, r.Gen, r.Mct, r.Prog, r.TipoOp, r.Actividad, r.SubAct), Actividad: r.Actividad, SubAct: \"*\", Gen: \"*\", Mct: \"*\", Prog: \"*\", TipoOp: \"*\", Codigo: r.Codigo, Rend: r.Rend, Horas: r.Horas, Mat: r.Mat }) }\n        ),\n        _t\n    )\n);\n \nClearCollect(\n    colMetasCalc,\n    Filter(\n        ForAll(\n            GroupBy(colMetaLargo, Nivel, Clave, Actividad, SubAct, Gen, Mct, Prog, TipoOp, _d) As g,\n            With(\n                {\n                    _o: Sort(g._d, Rend, SortOrder.Ascending),\n                    _n: CountRows(g._d)\n                },\n                With(\n                    {\n                        _l25: RoundDown(1 + (_n - 1) * 0.25, 0),\n                        _f25: 1 + (_n - 1) * 0.25 - RoundDown(1 + (_n - 1) * 0.25, 0),\n                        _l50: RoundDown(1 + (_n - 1) * 0.50, 0),\n                        _f50: 1 + (_n - 1) * 0.50 - RoundDown(1 + (_n - 1) * 0.50, 0),\n                        _l75: RoundDown(1 + (_n - 1) * 0.75, 0),\n                        _f75: 1 + (_n - 1) * 0.75 - RoundDown(1 + (_n - 1) * 0.75, 0),\n                        _l90: RoundDown(1 + (_n - 1) * 0.90, 0),\n                        _f90: 1 + (_n - 1) * 0.90 - RoundDown(1 + (_n - 1) * 0.90, 0),\n                        _nn: _n\n                    },\n                    With(\n                        {\n                            _p25: Last(FirstN(_o, _l25)).Rend + (Last(FirstN(_o, Min(_l25 + 1, _nn))).Rend - Last(FirstN(_o, _l25)).Rend) * _f25,\n                            _p50: Last(FirstN(_o, _l50)).Rend + (Last(FirstN(_o, Min(_l50 + 1, _nn))).Rend - Last(FirstN(_o, _l50)).Rend) * _f50,\n                            _p75: Last(FirstN(_o, _l75)).Rend + (Last(FirstN(_o, Min(_l75 + 1, _nn))).Rend - Last(FirstN(_o, _l75)).Rend) * _f75,\n                            _p90: Last(FirstN(_o, _l90)).Rend + (Last(FirstN(_o, Min(_l90 + 1, _nn))).Rend - Last(FirstN(_o, _l90)).Rend) * _f90,\n                            _hs: Sum(g._d, Horas),\n                            _ms: Sum(g._d, Mat),\n                            _np: CountRows(Distinct(g._d, Codigo))\n                        },\n                        {\n                            Clave:         g.Clave,\n                            Nivel:         g.Nivel,\n                            Actividad:     g.Actividad,\n                            SubActividad:  g.SubAct,\n                            Generation:    g.Gen,\n                            MCT:           g.Mct,\n                            Program:       g.Prog,\n                            OperationType: g.TipoOp,\n                            RendP25:       Round(_p25, 1),\n                            RendMediana:   Round(_p50, 1),\n                            RendMeta:      Round(_p75, 1),\n                            RendP90:       Round(_p90, 1),\n                            RendPromedio:  If(_hs > 0, Round(_ms / _hs, 1), 0),\n                            NumRegistros:  _nn,\n                            NumPersonas:   _np,\n                            Confiabilidad: fxConfiab(_nn, _np)\n                        }\n                    )\n                )\n            )\n        ),\n        NumRegistros >= MinRegMeta\n    )\n);\n \nForAll(\n    colMetasCalc As mc,\n    Patch(\n        RENDIMIENTOS_CATALOGO,\n        Coalesce(LookUp(RENDIMIENTOS_CATALOGO, Title = mc.Clave), Defaults(RENDIMIENTOS_CATALOGO)),\n        {\n            Title:         mc.Clave,\n            Nivel:         mc.Nivel,\n            Actividad:     mc.Actividad,\n            SubActividad:  mc.SubActividad,\n            Generation:    mc.Generation,\n            MCT:           mc.MCT,\n            Program:       mc.Program,\n            OperationType: mc.OperationType,\n            RendP25:       mc.RendP25,\n            RendMeta:      mc.RendMeta,\n            RendP90:       mc.RendP90,\n            RendPromedio:  mc.RendPromedio,\n            RendMediana:   mc.RendMediana,\n            NumRegistros:  mc.NumRegistros,\n            NumPersonas:   mc.NumPersonas,\n            Confiabilidad: mc.Confiabilidad,\n            FechaCalculo:  Now()\n        }\n    )\n);\n \nRefresh(RENDIMIENTOS_CATALOGO);\nClearCollect(colRendCat, Filter(RENDIMIENTOS_CATALOGO, Nivel = 1));\nForAll(Sequence(7, 2) As _nv, Collect(colRendCat, Filter(RENDIMIENTOS_CATALOGO, Nivel = _nv.Value)));\nNotify(\n    \"✅ Metas recalculadas: \" & CountRows(colMetasCalc) & \" combinaciones | \" &\n    CountRows(Filter(colMetasCalc, Confiabilidad = \"Alta\")) & \" Alta · \" &\n    CountRows(Filter(colMetasCalc, Confiabilidad = \"Media\")) & \" Media · \" &\n    CountRows(Filter(colMetasCalc, Confiabilidad = \"Baja\")) & \" Baja. Registros válidos: \" &\n    CountRows(colMetaRaw) & \" de \" & CountRows(colMetaBruto),\n    NotificationType.Success\n);\nSelect(btnCargarGlobal)\n"
+                        RadiusBottomLeft: |-
+                          =6
+                        RadiusBottomRight: |-
+                          =6
+                        RadiusTopLeft: |-
+                          =6
+                        RadiusTopRight: |-
+                          =6
+                        Size: |-
+                          =10
+                        Text: |-
+                          ="⟳ Recalcular metas"
+                        Visible: =fxPuede("rendimientos_metas")
+                        Width: |-
+                          =190
+- conPopInfoGlobal:
+    Control: GroupContainer@1.5.0
+    Variant: ManualLayout
+    Properties:
+      Fill: =RGBA(16, 30, 44, 0.55)
+      Height: =Parent.Height
+      Visible: =varPopInfoGlobal
+      Width: =Parent.Width
+      X: =0
+      Y: =0
+    Children:
+      - conInfoCard:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Fill: =RGBA(255, 255, 255, 1)
+            Height: =Min(470, Parent.Height - 24)
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Vertical
+            Width: =Min(560, Parent.Width - 24)
+            X: =(Parent.Width - Self.Width) / 2
+            Y: =(Parent.Height - Self.Height) / 2
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            LayoutMinHeight: =16
+            LayoutMinWidth: =16
+          Children:
+            - conInfoHead:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  AlignInContainer: =AlignInContainer.Stretch
+                  FillPortions: =0
+                  Height: =52
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  PaddingLeft: =16
+                  PaddingRight: =12
+                  LayoutMinHeight: =16
+                  LayoutMinWidth: =16
+                Children:
+                  - lblInfoTit:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =ColorValue(hexInk)
+                        Size: =12
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        FillPortions: =1
+                        FontWeight: =FontWeight.Bold
+                        Height: =30
+                        Text: ="ℹ ¿Qué registros entran al análisis?"
+                  - icoInfoTitX:
+                      Control: ModernIcon@1.1.3
+                      Properties:
+                        Height: =26
+                        Icon: ="Dismiss"
+                        IconColor: =ColorValue(hexMuted)
+                        OnSelect: =Set(varPopInfoGlobal, false)
+                        Width: =26
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+            - conInfoBody:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  AlignInContainer: =AlignInContainer.Stretch
+                  FillPortions: =1
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =10
+                  LayoutOverflowY: =LayoutOverflow.Scroll
+                  PaddingBottom: =14
+                  PaddingLeft: =16
+                  PaddingRight: =16
+                  PaddingTop: =6
+                  LayoutMinHeight: =16
+                  LayoutMinWidth: =16
+                Children:
+                  - lblInfoReglas:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =ColorValue(hexText)
+                        Size: =10
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        AutoHeight: =true
+                        AlignInContainer: =AlignInContainer.Stretch
+                        Text: |-
+                          ="1. Estado Finalizado y fecha de inicio dentro del rango." & Char(10) &
+                          "2. Iniciado y cerrado el mismo día." & Char(10) &
+                          "3. Con materiales > 0 (salvo sets o actividades sin material: " & Concat(SetsSinMaterialOK, Value, ", ") & ", " & Concat(ActividadesSinMaterialOK, Value, ", ") & ")." & Char(10) &
+                          "4. Horas del registro > 0 y ≤ " & MaxHorasRegistro & " h." & Char(10) &
+                          "5. La persona no suma más de " & MaxHorasDiaPersona & " h ese día." & Char(10) & Char(10) &
+                          "Los que no cumplen no entran a KPI, tablas ni Excel."
+                  - lblInfoConteos:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =ColorValue(hexInk)
+                        Size: =10
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        AutoHeight: =true
+                        Fill: =ColorValue(hexSurface2)
+                        PaddingLeft: =12
+                        PaddingTop: =8
+                        PaddingBottom: =8
+                        AlignInContainer: =AlignInContainer.Stretch
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Text: |-
+                          ="En el rango " & Text(gGDesde, "[$-es]dd/mm/yyyy") & " – " & Text(DateAdd(gGHasta, -1, TimeUnit.Days), "[$-es]dd/mm/yyyy") & ":" & Char(10) &
+                          "•  Finalizados: " & CountRows(colGlobalBruto) & Char(10) &
+                          "•  Válidos: " & CountRows(colGlobalRaw) & Char(10) &
+                          "•  Con los filtros actuales: " & CountRows(colGlobalFiltrado) & Char(10) &
+                          "•  Fuera por cerrarse otro día: " & CountRows(Filter(colGlobalBruto, Not(MismoDia))) & Char(10) &
+                          "•  Fuera por no tener materiales: " & CountRows(Filter(colGlobalBruto, Not(MatOk))) & Char(10) &
+                          "•  Fuera por 0 h o más de " & MaxHorasRegistro & " h: " & CountRows(Filter(colGlobalBruto, Horas <= 0 Or Horas > MaxHorasRegistro)) & Char(10) &
+                          "•  Fuera por pasar de " & MaxHorasDiaPersona & " h al día: " & CountRows(colGlobalDiaExcl) & " persona-día"

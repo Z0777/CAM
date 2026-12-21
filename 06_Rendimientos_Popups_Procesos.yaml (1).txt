@@ -1,0 +1,260 @@
+- conPopProcSub:
+    Control: GroupContainer@1.5.0
+    Variant: ManualLayout
+    Properties:
+      Fill: =RGBA(16, 30, 44, 0.55)
+      Height: =Parent.Height
+      Visible: =varPopProcSub
+      Width: =Parent.Width
+      X: =0
+      Y: =0
+    Children:
+      - conProcSubCard:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Fill: =RGBA(255, 255, 255, 1)
+            Height: =Min(480, Parent.Height - 24)
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Vertical
+            Width: =Min(420, Parent.Width - 24)
+            X: =(Parent.Width - Self.Width) / 2
+            Y: =(Parent.Height - Self.Height) / 2
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            LayoutMinHeight: =16
+            LayoutMinWidth: =16
+          Children:
+            - conProcSubHead:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  AlignInContainer: =AlignInContainer.Stretch
+                  FillPortions: =0
+                  Height: =52
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  PaddingLeft: =16
+                  PaddingRight: =12
+                  LayoutMinHeight: =16
+                  LayoutMinWidth: =16
+                Children:
+                  - lblProcSubTit:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =ColorValue(hexInk)
+                        Size: =12
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        FillPortions: =1
+                        FontWeight: =FontWeight.Bold
+                        Height: =30
+                        Text: ="Subactividad"
+                  - icoProcSubTitX:
+                      Control: ModernIcon@1.1.3
+                      Properties:
+                        Height: =26
+                        Icon: ="Dismiss"
+                        IconColor: =ColorValue(hexMuted)
+                        OnSelect: =Set(varPopProcSub, false); Select(btnArmarProcVista)
+                        Width: =26
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+            - galProcSub:
+                Control: Gallery@2.15.0
+                Variant: BrowseLayout_Vertical_OneTextVariant_ver5.0
+                Properties:
+                  AlignInContainer: =AlignInContainer.Stretch
+                  FillPortions: =1
+                  Items: =Sort(Distinct(Filter(colProc, SubAct <> "(sin subactividad)"), SubAct), Value, SortOrder.Ascending)
+                  OnSelect: |-
+                    =If((ThisItem.Value in colProcSubSel.Valor), RemoveIf(colProcSubSel, Valor = ThisItem.Value), Collect(colProcSubSel, { Valor: ThisItem.Value }))
+                  ShowScrollbar: =true
+                  TemplatePadding: =0
+                  TemplateSize: =38
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                Children:
+                  - lblProcSubOpt:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =ColorValue(hexInk)
+                        Fill: =If((ThisItem.Value in colProcSubSel.Valor), ColorValue(hexInfoSoft), RGBA(255, 255, 255, 1))
+                        FontWeight: =If((ThisItem.Value in colProcSubSel.Valor), FontWeight.Semibold, FontWeight.Normal)
+                        Height: =Parent.TemplateHeight - 1
+                        PaddingLeft: =14
+                        Size: =10
+                        Text: =If((ThisItem.Value in colProcSubSel.Valor), "☑   ", "☐   ") & ThisItem.Value
+                        Width: =Parent.TemplateWidth
+                        X: =0
+                        Y: =0
+                  - rectProcSubLinea:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        Fill: =ColorValue(hexLine)
+                        Height: =1
+                        Width: =Parent.TemplateWidth
+                        X: =0
+                        Y: =Parent.TemplateHeight - 1
+            - conProcSubFoot:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  AlignInContainer: =AlignInContainer.Stretch
+                  Fill: =ColorValue(hexSurface2)
+                  FillPortions: =0
+                  Height: =58
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =10
+                  LayoutJustifyContent: =LayoutJustifyContent.End
+                  PaddingLeft: =16
+                  PaddingRight: =16
+                  LayoutMinHeight: =16
+                  LayoutMinWidth: =16
+                Children:
+                  - btnProcSubTodas:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =ColorValue(hexLine)
+                        BorderThickness: =1
+                        Color: =ColorValue(hexInk)
+                        Fill: =RGBA(255, 255, 255, 1)
+                        HoverColor: =ColorValue(hexInk)
+                        HoverFill: =ColorValue(hexSurface2)
+                        RadiusBottomLeft: =6
+                        RadiusBottomRight: =6
+                        RadiusTopLeft: =6
+                        RadiusTopRight: =6
+                        FontWeight: =FontWeight.Semibold
+                        Height: =36
+                        OnSelect: =Clear(colProcSubSel)
+                        Size: =10
+                        Text: ="Todas"
+                        Width: =100
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                  - btnProcSubAplicar:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderThickness: =0
+                        Color: =RGBA(255, 255, 255, 1)
+                        Fill: =ColorValue(hexInfo)
+                        HoverColor: =RGBA(255, 255, 255, 1)
+                        HoverFill: =ColorFade(ColorValue(hexInfo), -0.12)
+                        RadiusBottomLeft: =6
+                        RadiusBottomRight: =6
+                        RadiusTopLeft: =6
+                        RadiusTopRight: =6
+                        FontWeight: =FontWeight.Semibold
+                        Height: =36
+                        OnSelect: =Set(varPopProcSub, false); Select(btnArmarProcVista)
+                        Size: =10
+                        Text: ="Aplicar"
+                        Width: =120
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+- conPopProcDet:
+    Control: GroupContainer@1.5.0
+    Variant: ManualLayout
+    Properties:
+      Fill: =RGBA(16, 30, 44, 0.55)
+      Height: =Parent.Height
+      Visible: =varPopProcDet
+      Width: =Parent.Width
+      X: =0
+      Y: =0
+    Children:
+      - conProcDetCard:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Fill: =RGBA(255, 255, 255, 1)
+            Height: =Min(520, Parent.Height - 24)
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Vertical
+            Width: =Min(760, Parent.Width - 24)
+            X: =(Parent.Width - Self.Width) / 2
+            Y: =(Parent.Height - Self.Height) / 2
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            LayoutMinHeight: =16
+            LayoutMinWidth: =16
+          Children:
+            - conProcDetHead:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  AlignInContainer: =AlignInContainer.Stretch
+                  FillPortions: =0
+                  Height: =52
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  PaddingLeft: =16
+                  PaddingRight: =12
+                  LayoutMinHeight: =16
+                  LayoutMinWidth: =16
+                Children:
+                  - lblProcDetTit:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =ColorValue(hexInk)
+                        Size: =12
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        FillPortions: =1
+                        FontWeight: =FontWeight.Bold
+                        Height: =30
+                        Text: ="🧪 " & gProcSel.Persona & "  ·  " & gProcSel.Codigo
+                  - icoProcDetTitX:
+                      Control: ModernIcon@1.1.3
+                      Properties:
+                        Height: =26
+                        Icon: ="Dismiss"
+                        IconColor: =ColorValue(hexMuted)
+                        OnSelect: =Set(varPopProcDet, false)
+                        Width: =26
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+            - htmlProcDet:
+                Control: HtmlViewer@2.1.0
+                Properties:
+                  AlignInContainer: =AlignInContainer.Stretch
+                  FillPortions: =1
+                  HtmlText: |-
+                    ="<div style='font-family:Segoe UI,sans-serif;font-size:12px;color:#27322B'>" &
+                    "<div style='display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px'>" &
+                    Concat(
+                        Table(
+                            { L: "FECHA",        V: Text(gProcSel.Fecha, "[$-es]dd/mm/yyyy") },
+                            { L: "ESTADO",       V: gProcSel.Estado },
+                            { L: "INICIO",       V: gProcSel.HoraIni },
+                            { L: "FIN",          V: gProcSel.HoraFin },
+                            { L: "HORAS",        V: If(gProcSel.Estado = "Finalizado", Text(gProcSel.Horas, "[$-es]0,00"), "en curso") },
+                            { L: "MATERIALES",   V: If(gProcSel.Estado = "Finalizado", Text(gProcSel.Mat, "[$-es]#.##0"), "—") },
+                            { L: "SET",          V: gProcSel.SetName },
+                            { L: "CULTIVO",      V: gProcSel.Cultivo },
+                            { L: "GENERACIÓN",   V: gProcSel.Generacion },
+                            { L: "MCT",          V: gProcSel.Mct },
+                            { L: "INVERNADERO",  V: gProcSel.Invernadero },
+                            { L: "SUBACTIVIDAD", V: gProcSel.SubAct },
+                            { L: "DEPARTAMENTO", V: gProcSel.Departamento },
+                            { L: "RESPONSABLE",  V: gProcSel.Responsable }
+                        ),
+                        "<div style='background:#F8FAF5;border:1px solid #E3E8DD;border-radius:8px;padding:7px 10px'>" &
+                        "<div style='font-size:10px;font-weight:700;color:#6B7A6F'>" & L & "</div>" &
+                        "<div style='font-weight:600;color:#0E2018'>" & Coalesce(V, "—") & "</div></div>"
+                    ) & "</div>" &
+                    "<div style='margin-top:10px;background:#FBF1DC;border-radius:8px;padding:10px 12px'>" &
+                    "<div style='font-size:10px;font-weight:700;color:#8A5A0C'>COMENTARIOS</div>" &
+                    "<div style='margin-top:3px'>" & If(IsBlank(gProcSel.Comentarios), "Sin comentarios", gProcSel.Comentarios) & "</div></div></div>"
+                  PaddingBottom: =14
+                  PaddingLeft: =16
+                  PaddingRight: =16
+                  PaddingTop: =4
+                  LayoutMinHeight: =16
+                  LayoutMinWidth: =16

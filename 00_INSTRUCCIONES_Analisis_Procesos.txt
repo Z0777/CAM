@@ -1,0 +1,289 @@
+═══════════════════════════════════════════════════════════════════════════════
+ RENDIMIENTOS · ANÁLISIS GLOBAL Y PROCESOS DE SEMILLA · IMPLEMENTACIÓN
+═══════════════════════════════════════════════════════════════════════════════
+ Archivos YAML (se pegan tal cual; Power Apps los acepta con comas):
+   03_Rendimientos_conVista_AnaGlobal.yaml.txt
+   04_Rendimientos_Popups_Analisis.yaml.txt
+   05_Rendimientos_conVista_Procesos.yaml.txt
+   06_Rendimientos_Popups_Procesos.yaml.txt
+ Las fórmulas de este txt van en la barra de fórmulas en sintaxis en español
+ (";" separa argumentos, ";;" encadena, sin "=" al inicio).
+
+ CÓMO PEGAR UN YAML
+   1. Abre el archivo .yaml.txt → Ctrl+A → Ctrl+C.
+   2. En la Vista de árbol selecciona el destino que indica cada paso.
+   3. Ctrl+V. El nombre debe quedar IGUAL (sin "_1"); si quedó con "_1" es
+      porque no se borró el anterior.
+ Antes de empezar guarda una versión para poder volver atrás.
+
+
+═══════════════════════════════════════════════════════════════════════════════
+ PASO 1 · App → Formulas  (solo si aún no la agregaste)
+═══════════════════════════════════════════════════════════════════════════════
+ AGREGAR al final de Formulas:
+
+JobProcesos = "Proceso de semilla";;
+
+ Es el texto EXACTO de la columna Job para la actividad de procesos. Si en
+ la lista está escrito distinto, cámbialo solo aquí.
+
+
+═══════════════════════════════════════════════════════════════════════════════
+ PASO 2 · PANTALLA scrRendimientos · ANÁLISIS GLOBAL
+═══════════════════════════════════════════════════════════════════════════════
+ 2.1 BORRAR el contenedor conVista_AnaGlobal
+     (scrRendimientos > conRaiz_Sets > conVista_AnaGlobal). Se borran con él
+     los controles viejos (combos gf*, Label194, lblAvisoGlobal, Icon6, KPI
+     viejos, dpMetaDesde, dpMetaHasta, btnCalcMetasRef…). Es normal que
+     algunas fórmulas se pongan en rojo un momento: se corrigen al pegar.
+
+ 2.2 PEGAR 03_Rendimientos_conVista_AnaGlobal.yaml.txt
+     Destino: selecciona el contenedor conRaiz_Sets y pega.
+     Trae: encabezado (fechas, atajos, ⚙ Metas, Excel), vistas compactas,
+     barra de filtros, chips activos, línea de rango, franja de KPI, y las 5
+     tablas (Por fecha y Acumulado persona con columna CULTIVO y 💬), más
+     btnCargarGlobal y btnRecalcGlobal ya actualizados.
+
+ 2.3 PEGAR 04_Rendimientos_Popups_Analisis.yaml.txt
+     Destino: la PANTALLA scrRendimientos (selecciona la pantalla y pega).
+     Trae 3 popups: conPopFiltGlobal (filtros), conPopMetasGlobal (fechas
+     de metas + btnCalcMetasRef, mismo nombre y misma lógica) y
+     conPopInfoGlobal (qué entra al análisis y conteos internos).
+
+ 2.4 btnAnaGlobal (scrRendimientos > conRaiz_Sets > conHeaderST) · OnSelect
+     REEMPLAZAR COMPLETO (abre en "Por fecha" con los últimos 30 días con datos):
+
+Clear(colFiltroAct);; Clear(colFiltroSubAct);; Clear(colFiltroPers);;
+Clear(colFiltroGen);; Clear(colFiltroMct);; Clear(colFiltroProg);; Clear(colFiltroTrial);; Clear(colFiltroOp);;
+ClearCollect(colFiltroCult; { Valor: "" });; Clear(colFiltroCult);;
+Clear(colExclGF);; Clear(colExclGA);; Clear(colExclGM);;
+Reset(TextInput11);;
+Set(
+    gGUltFin;
+    DateValue(
+        Text(
+            Coalesce(First(Sort(Filter(REGISTRO_PERSONAL1; Estado.Value = "Finalizado"); FechaInicio; SortOrder.Descending)).FechaInicio; Now());
+            "yyyy-mm-dd"
+        )
+    )
+);;
+Set(gGSelHasta; gGUltFin);;
+Set(gGSelDesde; DateAdd(gGUltFin; -29; TimeUnit.Days));;
+Set(gGRango; "ult");;
+Reset(dpGDesde);; Reset(dpGHasta);;
+Set(gVista; "AnaGlobal");;
+Set(gGlobalModo; "PersFecha");;
+Select(btnCargarGlobal)
+
+ 2.5 (Opcional, mínimo) Excel con columna Cultivo en "Por fecha" y
+     "Acumulado persona". El Excel funciona igual si no lo cambias.
+     btnArmarExpRend (nivel pantalla) · OnSelect · REEMPLAZAR COMPLETO:
+
+Set(gNombreExp; "Rendimiento_" & gGlobalModo & "_" & Text(gGDesde; "yyyymmdd") & "_" & Text(DateAdd(gGHasta; -1; TimeUnit.Days); "yyyymmdd"));;
+Set(gHojaExp; Switch(gGlobalModo; "Set"; "PorSet"; "Atributo"; "PorActividad"; "PersFecha"; "PersonaFecha"; "PersAcum"; "PersonaAcumulado"; "VsMeta"));;
+Set(
+    gColsExp;
+    Switch(
+        gGlobalModo;
+        "Set";       "Set;Cultivo;Generacion;MCT;Programa;TipoOp;Actividad;Subactividad;Personas;Dias;Registros;Horas;Materiales;Frutos;RendPromedio;Mediana;MinP25;MetaP75;MaxP90;CumplPct;Confiabilidad";
+        "Atributo";  "Cultivo;Actividad;Subactividad;Programa;Generacion;TipoOp;Trial;MCT;NumSets;Sets;Personas;Registros;Horas;Materiales;Frutos;RendPromedio;Mediana;MinP25;MetaP75;MaxP90;CumplPct;Confiabilidad";
+        "PersFecha"; "Fecha;Set;Cultivo;Codigo;Persona;Actividad;Subactividad;Generacion;MCT;Programa;TipoOp;Registros;Horas;Materiales;Frutos;Rend;MinP25;MetaP75;MaxP90;CumplPct;Confiabilidad";
+        "PersAcum";  "Set;Cultivo;Codigo;Persona;Actividad;Subactividad;Generacion;MCT;Programa;TipoOp;Dias;Registros;Horas;Materiales;Frutos;RendPromedio;Mediana;MinP25;MetaP75;MaxP90;CumplPct;Confiabilidad";
+        "Codigo;Persona;Cultivo;Actividad;Subactividad;Generacion;MCT;Programa;TipoOp;Sets;Dias;Registros;Horas;Materiales;Frutos;RendPromedio;Mediana;MinP25;MetaP75;MaxP90;DifMeta;CumplPct;Estado;Confiabilidad"
+    )
+);;
+Set(
+    gJsonExp;
+    Switch(
+        gGlobalModo;
+        "Set";
+        JSON(
+            ForAll(
+                colAnaGlobalSet As r;
+                {
+                    Set: r.SetName; Cultivo: r.Cultivo; Generacion: r.Generacion; MCT: r.Mct; Programa: r.Program; TipoOp: r.TipoOp;
+                    Actividad: r.Actividad; Subactividad: r.SubActTxt; Personas: r.Personas; Dias: r.Dias; Registros: r.Registros;
+                    Horas: r.Horas; Materiales: r.Mat; Frutos: r.Frutos; RendPromedio: r.Rend; Mediana: r.Mediana;
+                    MinP25: r.MinRef; MetaP75: r.MetaRef; MaxP90: r.MaxRef; CumplPct: Round(r.Cumpl * 100; 0); Confiabilidad: r.Confiab
+                }
+            );
+            JSONFormat.Compact
+        );
+        "Atributo";
+        JSON(
+            ForAll(
+                colAnaGlobalAtrib As r;
+                {
+                    Cultivo: r.Cultivo; Actividad: r.Actividad; Subactividad: r.SubAct; Programa: r.Program; Generacion: r.Generacion;
+                    TipoOp: r.TipoOp; Trial: r.Trial; MCT: r.Mct; NumSets: r.Sets; Sets: r.SetName; Personas: r.Personas;
+                    Registros: r.Registros; Horas: r.Horas; Materiales: r.Mat; Frutos: r.Frutos; RendPromedio: r.Rend; Mediana: r.Mediana;
+                    MinP25: r.MinRef; MetaP75: r.MetaRef; MaxP90: r.MaxRef; CumplPct: Round(r.Cumpl * 100; 0); Confiabilidad: r.Confiab
+                }
+            );
+            JSONFormat.Compact
+        );
+        "PersFecha";
+        JSON(
+            ForAll(
+                Sort(colAnaGlobalPersFecha; FechaRaw; SortOrder.Ascending) As r;
+                {
+                    Fecha: r.Fecha; Set: r.SetName; Cultivo: r.Cultivo; Codigo: r.Codigo; Persona: r.Persona; Actividad: r.Actividad; Subactividad: r.SubAct;
+                    Generacion: r.Generacion; MCT: r.Mct; Programa: r.Program; TipoOp: r.TipoOp; Registros: r.Registros;
+                    Horas: r.Horas; Materiales: r.Mat; Frutos: r.Frutos; Rend: r.Rend;
+                    MinP25: r.MinRef; MetaP75: r.MetaRef; MaxP90: r.MaxRef; CumplPct: Round(r.Cumpl * 100; 0); Confiabilidad: r.Confiab
+                }
+            );
+            JSONFormat.Compact
+        );
+        "PersAcum";
+        JSON(
+            ForAll(
+                colAnaGlobalPersAcum As r;
+                {
+                    Set: r.SetName; Cultivo: r.Cultivo; Codigo: r.Codigo; Persona: r.Persona; Actividad: r.Actividad; Subactividad: r.SubAct;
+                    Generacion: r.Generacion; MCT: r.Mct; Programa: r.Program; TipoOp: r.TipoOp; Dias: r.Dias; Registros: r.Registros;
+                    Horas: r.Horas; Materiales: r.Mat; Frutos: r.Frutos; RendPromedio: r.Rend; Mediana: r.Mediana;
+                    MinP25: r.MinRef; MetaP75: r.MetaRef; MaxP90: r.MaxRef; CumplPct: Round(r.Cumpl * 100; 0); Confiabilidad: r.Confiab
+                }
+            );
+            JSONFormat.Compact
+        );
+        JSON(
+            ForAll(
+                Sort(colAnaGlobalSinSet; Cumpl; SortOrder.Ascending) As r;
+                {
+                    Codigo: r.Codigo; Persona: r.Persona; Cultivo: r.Cultivo; Actividad: r.Actividad; Subactividad: r.SubAct;
+                    Generacion: r.Generacion; MCT: r.Mct; Programa: r.Program; TipoOp: r.TipoOp; Sets: r.SetsCant; Dias: r.Dias;
+                    Registros: r.Registros; Horas: r.Horas; Materiales: r.Mat; Frutos: r.Frutos; RendPromedio: r.Rend; Mediana: r.Mediana;
+                    MinP25: r.MinRef; MetaP75: r.MetaRef; MaxP90: r.MaxRef; DifMeta: r.DifMeta; CumplPct: Round(r.Cumpl * 100; 0);
+                    Estado: r.CumpleMeta; Confiabilidad: r.Confiab
+                }
+            );
+            JSONFormat.Compact
+        )
+    )
+);;
+Select(btnEnviarExportR)
+
+ Se conserva sin cambios: la lógica de solo Finalizados, mismo día, con
+ materiales, horas > 0 y ≤ MaxHorasRegistro, y ≤ MaxHorasDiaPersona por día;
+ las metas (RENDIMIENTOS_CATALOGO, P25/P75/P90); btnExcelGlobal y el flujo
+ de exportación; conPopupDetalleItem (detalle con comentarios); y los
+ popups de filtros de la vista "Análisis por set" (siguen igual).
+
+
+═══════════════════════════════════════════════════════════════════════════════
+ PASO 3 · PANTALLA scrRendimientos · PROCESOS DE SEMILLA
+═══════════════════════════════════════════════════════════════════════════════
+ 3.1 BORRAR el contenedor conVista_Procesos
+     (scrRendimientos > conRaiz_Sets > conVista_Procesos).
+
+ 3.2 PEGAR 05_Rendimientos_conVista_Procesos.yaml.txt
+     Destino: selecciona el contenedor conRaiz_Sets y pega.
+
+ 3.3 PEGAR 06_Rendimientos_Popups_Procesos.yaml.txt
+     Destino: la PANTALLA scrRendimientos.
+     Trae conPopProcSub (filtro de subactividad) y conPopProcDet (detalle
+     con comentarios).
+
+ 3.4 btnCargarProc (botón oculto, nivel pantalla) · OnSelect
+     REEMPLAZAR COMPLETO (solo Job = JobProcesos, En Proceso y Finalizado,
+     sin esconder registros, con comentarios):
+
+Set(gProcDesde; Coalesce(gProcDesde; Today()));;
+Set(gProcHasta; Coalesce(gProcHasta; gProcDesde));;
+If(gProcHasta < gProcDesde; Set(gProcHasta; gProcDesde));;
+If(
+    DateDiff(gProcDesde; gProcHasta; TimeUnit.Days) > 62;
+    Notify("⚠️ Elige un rango de máximo 2 meses."; NotificationType.Warning);
+    Clear(colProc);;
+    ForAll(
+        Sequence(DateDiff(gProcDesde; gProcHasta; TimeUnit.Days) + 1; 0) As _dia;
+        With(
+            { _f: DateAdd(gProcDesde; _dia.Value; TimeUnit.Days) };
+            Collect(
+                colProc;
+                ForAll(
+                    Filter(
+                        REGISTRO_PERSONAL1;
+                        FechaInicio >= _f;
+                        FechaInicio < DateAdd(_f; 1; TimeUnit.Days);
+                        Job = JobProcesos
+                    ) As _r;
+                    With(
+                        {
+                            _m:   IfError(Value(Coalesce(_r.CantidadMateriales; "0")); 0);
+                            _fin: Lower(Coalesce(_r.Estado.Value; "")) = "finalizado"
+                        };
+                        {
+                            ID:           _r.ID;
+                            Fecha:        _r.FechaInicio;
+                            Dia:          _f;
+                            FechaTxt:     Text(_r.FechaInicio; "[$-es]dd/mm");
+                            Codigo:       Coalesce(_r.CODIGO; "s/c");
+                            Persona:      Coalesce(_r.NombrePersona; "—");
+                            SetName:      Coalesce(_r.SetName; "Sin set");
+                            Cultivo:      fxTxt(_r.Cultivo);
+                            Generacion:   fxTxt(_r.Generation);
+                            Mct:          fxMct(_r.MTC);
+                            Invernadero:  Coalesce(_r.Greenhouse; "—");
+                            Actividad:    fxTxt(_r.Job);
+                            SubAct:       fxSub(_r.SubActividad.Value);
+                            Mat:          _m;
+                            HoraIni:      Coalesce(_r.HoraInicio; Text(_r.FechaInicio; "[$-es]hh:mm"));
+                            HoraFin:      If(Not(_fin) Or IsBlank(_r.FechaFin); "—"; Coalesce(_r.HoraFin; Text(_r.FechaFin; "[$-es]hh:mm")));
+                            Horas:        If(
+                                              Not(_fin) Or IsBlank(_r.FechaFin); 0;
+                                              Coalesce(_r.HorasTotales; 0) > 0; _r.HorasTotales;
+                                              Round(DateDiff(_r.FechaInicio; _r.FechaFin; TimeUnit.Minutes) / 60; 2)
+                                          );
+                            Estado:       If(_fin; "Finalizado"; "En Proceso");
+                            Comentarios:  Trim(Coalesce(_r.Comentarios; ""));
+                            Responsable:  Coalesce(_r.Responsable; "—");
+                            Departamento: Coalesce(_r.DEPARTAMENTO; "—")
+                        }
+                    )
+                )
+            )
+        )
+    );;
+    Set(
+        gProcUlt;
+        If(
+            IsEmpty(colProc);
+            With(
+                { _u: First(Sort(Filter(REGISTRO_PERSONAL1; Job = JobProcesos); FechaInicio; SortOrder.Descending)).FechaInicio };
+                If(IsBlank(_u); Blank(); DateValue(Text(_u; "yyyy-mm-dd")))
+            );
+            gProcDesde
+        )
+    );;
+    Select(btnArmarProcVista)
+)
+
+ 3.5 btnVerProcesos (scrRendimientos > conRaiz_Sets > conHeaderST) · OnSelect
+     REEMPLAZAR COMPLETO (abre en el día de hoy):
+
+Set(gProcDesde; Today());;
+Set(gProcHasta; Today());;
+Set(gProcRng; "hoy");;
+Set(gProcEst; "Todos");;
+ClearCollect(colProcSubSel; { Valor: "" });; Clear(colProcSubSel);;
+Set(gVista; "Procesos");;
+Reset(dpProcDesde);; Reset(dpProcHasta);; Reset(txtProcBuscar);;
+Select(btnCargarProc)
+
+
+═══════════════════════════════════════════════════════════════════════════════
+ PRUEBA
+═══════════════════════════════════════════════════════════════════════════════
+ ☐ Rendimientos → 📊 Análisis: abre en "Por fecha" con datos; los atajos
+   7 días / 30 días / Este mes / Último con datos cambian el rango;
+   ⚙ Filtros → marca → Aplicar; los chips ✕ quitan filtros; tocar una fila
+   abre el detalle con comentarios; Excel descarga igual.
+ ☐ Rendimientos → 🧪 Procesos: abre en hoy; con ◀ ▶ o Desde–Hasta ves más
+   días agrupados por día; En Proceso / Finalizado filtran; comentarios
+   visibles; si hoy no hay registros aparece "Ir al último día con
+   registros".
+ Si al pegar aparece algún error en rojo, mándame captura de la lista de
+ errores y lo corrijo.
