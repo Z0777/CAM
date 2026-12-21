@@ -1,0 +1,147 @@
+═══════════════════════════════════════════════════════════════════════════════
+ JORNADAS Y LÍMITES · IMPLEMENTACIÓN (pantalla Personal)          (21/12/2026)
+═══════════════════════════════════════════════════════════════════════════════
+ Archivos:
+   01_Jornadas_conVista_Jornada.yaml.txt  → la vista completa (3 pestañas)
+   02_Jornadas_Popups.yaml.txt            → 5 popups (persona, asignar,
+                                            jornada, departamento, filtros)
+ Los YAML se pegan tal cual (Power Apps los acepta con comas). Las 2 fórmulas
+ de abajo van en la barra de fórmulas, en sintaxis en español.
+
+ No se crean columnas ni listas nuevas: usa CATALOGO_PERSONAL1,
+ CONFIG_GRUPOS_JORNADA, CONFIG_AREAS_HORAS_EXTRAS, ASISTENCIA_RESUMEN y
+ BD_HORAS_EXTRAS_ACUMULADAS, con las mismas columnas de siempre.
+
+
+═══════════════════════════════════════════════════════════════════════════════
+ PASO 1 · Borrar la vista actual
+═══════════════════════════════════════════════════════════════════════════════
+ Vista de árbol: Personal > Principal > conVista_Jornada--Eliminar
+ → clic derecho → Eliminar.
+
+
+═══════════════════════════════════════════════════════════════════════════════
+ PASO 2 · Pegar la vista nueva
+═══════════════════════════════════════════════════════════════════════════════
+ Selecciona el contenedor Principal (el mismo donde estaba la vista) y pega
+ 01_Jornadas_conVista_Jornada.yaml.txt.
+ Queda como conVista_Jornada (Visible: gloVista = "jornada", mismo ancho que
+ las otras vistas: Parent.Width - conMens.Width).
+
+
+═══════════════════════════════════════════════════════════════════════════════
+ PASO 3 · Pegar los popups
+═══════════════════════════════════════════════════════════════════════════════
+ Selecciona la PANTALLA Personal y pega 02_Jornadas_Popups.yaml.txt.
+ Quedan al mismo nivel que los otros popups (encima de todo):
+ conPopJorPer, conPopJorAsig, conPopJorGru, conPopJorDep, conPopJorFil.
+
+
+═══════════════════════════════════════════════════════════════════════════════
+ PASO 4 · btnCargarJornada (botón oculto, nivel pantalla Personal) · OnSelect
+═══════════════════════════════════════════════════════════════════════════════
+ REEMPLAZAR COMPLETO. Ahora además arma la tabla de personas (colJorPer) con
+ su jornada, sus límites (y de dónde viene cada uno) y la racha de garita;
+ respeta las áreas visibles del usuario (fxVeArea).
+
+ClearCollect(colCfgCatTodas; CONFIG_AREAS_HORAS_EXTRAS);;
+ClearCollect(colGruposJornada; Filter(CONFIG_GRUPOS_JORNADA; Activo = true));;
+ClearCollect(colJorRes; ShowColumns(ASISTENCIA_RESUMEN; Title; EstadoSitio; DiasConsecutivos; UltimoDiaLaborado));;
+ClearCollect(
+    colJorPer;
+    Filter(
+        ForAll(
+            PersonalActivo As _p;
+            With(
+                {
+                    _c: LookUp(colCfgCatTodas; Title = _p.DEPARTAMENTO);
+                    _r: LookUp(colJorRes; Title = _p.CODIGO)
+                };
+                {
+                    ID:           _p.ID;
+                    Codigo:       _p.CODIGO;
+                    Nombre:       _p.Nombre;
+                    Departamento: Coalesce(_p.DEPARTAMENTO; "—");
+                    Area:         _p.AREA_GENERAL;
+                    Subarea:      _p.SUBAREA;
+                    Jornada:      If(Coalesce(_p.GrupoJornada; "") = "L-V"; ""; Coalesce(_p.GrupoJornada; ""));
+                    PCons:        _p.MaxDiasConsecutivos;
+                    PSem:         _p.MaxDiasSemana;
+                    PHE:          _p.TopeDiarioHE;
+                    ECons:        Coalesce(_p.MaxDiasConsecutivos; _c.MaxDiasConsecutivos; MaxDiasConsecDefault);
+                    ESem:         Coalesce(_p.MaxDiasSemana; _c.MaxDiasSemana; MaxDiasSemanaDefault);
+                    EHE:          Coalesce(_p.TopeDiarioHE; _c.TopeDiarioHE; TopeDiarioHEDefault);
+                    SCons:        If(!IsBlank(_p.MaxDiasConsecutivos); "persona"; !IsBlank(_c.MaxDiasConsecutivos); "depto."; "general");
+                    SSem:         If(!IsBlank(_p.MaxDiasSemana); "persona"; !IsBlank(_c.MaxDiasSemana); "depto."; "general");
+                    SHE:          If(!IsBlank(_p.TopeDiarioHE); "persona"; !IsBlank(_c.TopeDiarioHE); "depto."; "general");
+                    Racha:        If(!IsBlank(_r.UltimoDiaLaborado) And DateDiff(_r.UltimoDiaLaborado; Today(); TimeUnit.Days) <= 1; Coalesce(_r.DiasConsecutivos; 0); 0);
+                    Ultimo:       _r.UltimoDiaLaborado;
+                    Sitio:        Coalesce(_r.EstadoSitio; "—");
+                    Excepcion:    _p.ExcepcionHasta;
+                    ExcVig:       !IsBlank(_p.ExcepcionHasta) And _p.ExcepcionHasta >= Today();
+                    Sede:         Coalesce(_p.SEDE; "");
+                    Correo:       Coalesce(_p.CorreoSupervisor; "")
+                }
+            )
+        );
+        fxVeArea(Area; Departamento; Subarea)
+    )
+);;
+ClearCollect(colJorSel; { ID: 0 });; Clear(colJorSel);;
+ClearCollect(colJorFDep; { Valor: "" });; Clear(colJorFDep);;
+ClearCollect(colJorFJor; { Valor: "" });; Clear(colJorFJor);;
+Set(gJorTab; Coalesce(gJorTab; "per"));;
+Set(gJorKpi; "todos")
+
+
+═══════════════════════════════════════════════════════════════════════════════
+ PASO 5 · btnPickPerSel (galería del selector de personas) · OnSelect
+═══════════════════════════════════════════════════════════════════════════════
+ REEMPLAZAR COMPLETO. La rama "jornada" reseteaba controles de la vista
+ vieja (drpJorGrupo, txtJorSede…); ya no hace falta porque ahora se elige
+ a la persona directo en la tabla. La rama "permiso" queda igual.
+
+Switch(
+    gPickOrigen;
+    "permiso";
+        Set(gPermPersona; LookUp(CATALOGO_PERSONAL1; ID = ThisItem.ID))
+);;
+Set(varPickPersona; false)
+
+
+═══════════════════════════════════════════════════════════════════════════════
+ LO QUE NO SE TOCA (está correcto)
+═══════════════════════════════════════════════════════════════════════════════
+ btnGoView ("jornada" → Select(btnCargarJornada)), galMenu, catPermisos
+ (permiso "jornada"), la garita (btnProcesarScan sigue leyendo los mismos
+ campos) y la pestaña Reglas y Áreas de Horas extras (misma lista
+ CONFIG_AREAS_HORAS_EXTRAS: lo que guardes aquí se ve allá y al revés).
+
+
+═══════════════════════════════════════════════════════════════════════════════
+ CÓMO FUNCIONA
+═══════════════════════════════════════════════════════════════════════════════
+ • KPI de arriba: tocarlos filtra la tabla (jornada por defecto, especial,
+   con límites propios, excepción vigente, en el límite hoy).
+ • Personas: cada límite muestra el valor que aplica y de dónde viene
+   (persona = morado · depto. · general). Racha = días seguidos según
+   garita contra su máximo (si su último día fue antes de ayer, cuenta 0).
+ • Popup de la persona: jornada en tarjetas (tocar para elegir); en cada
+   límite el interruptor "Usar el del depto." deja la columna vacía en el
+   catálogo; apagado guarda el número escrito solo para esa persona.
+   Excepción: fecha hasta la que puede pasar el límite (vacía = ninguna).
+ • Elegir "Por defecto" (L-V) deja GrupoJornada VACÍO en el catálogo; así
+   esa persona sigue automáticamente lo que diga la fila L-V.
+ • Asignar a varios: marca ☐ en la tabla (o ☐ del encabezado para todos los
+   que se ven) → Asignar jornada.
+ • Jornadas: tarjetas con los días; ➕ Nueva jornada o ✏️ para editar. El
+   código no se cambia después de creado (las personas quedan ligadas).
+ • Límites por departamento: vacío en días seguidos/semana = usa el general.
+
+ PRUEBA
+  ☐ Menú → Jornadas y límites: abre en Personas con la tabla llena.
+  ☐ Toca "En el límite hoy": quedan solo quienes llegaron a su máximo.
+  ☐ ✏️ en una persona → cambia jornada y apaga "Usar el del depto." en
+    días seguidos → 7 → Guardar → en la tabla sale "7  persona" en morado.
+  ☐ Marca 3 personas → Asignar jornada → LUN-VIE → Asignar.
+  ☐ Jornadas → ➕ Nueva jornada → código MAR-SAB, marca M M J V S → Guardar.

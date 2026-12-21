@@ -1,0 +1,2208 @@
+- conPopJorPer:
+    Control: GroupContainer@1.5.0
+    Variant: ManualLayout
+    Properties:
+      Fill: =RGBA(16, 30, 44, 0.55)
+      Height: =Parent.Height
+      Visible: =varPopJorPer
+      Width: =Parent.Width
+      X: =0
+      Y: =0
+    Children:
+      - conJrPerCard:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Fill: =RGBA(255, 255, 255, 1)
+            Height: =Min(760, Parent.Height - 24)
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Vertical
+            Width: =Min(760, Parent.Width - 24)
+            X: =(Parent.Width - Self.Width) / 2
+            Y: =(Parent.Height - Self.Height) / 2
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            LayoutMinHeight: =16
+            LayoutMinWidth: =16
+          Children:
+            - conJrPerHead:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutMinHeight: =16
+                  LayoutMinWidth: =16
+                  AlignInContainer: =AlignInContainer.Stretch
+                  FillPortions: =0
+                  Height: =52
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  PaddingLeft: =16
+                  PaddingRight: =12
+                Children:
+                  - lblJrPerTit:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =ColorValue(hexInk)
+                        Size: =12
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        FillPortions: =1
+                        FontWeight: =FontWeight.Bold
+                        Height: =30
+                        Text: ="⚙️ Jornada y límites · " & gJorSel.Nombre & " · " & gJorSel.Codigo
+                  - icoJrPerTitX:
+                      Control: ModernIcon@1.1.3
+                      Properties:
+                        Height: =26
+                        Icon: ="Dismiss"
+                        IconColor: =ColorValue(hexMuted)
+                        OnSelect: =Set(varPopJorPer, false)
+                        Width: =26
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+            - conJrPerBody:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutMinHeight: =16
+                  LayoutMinWidth: =16
+                  AlignInContainer: =AlignInContainer.Stretch
+                  FillPortions: =1
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutGap: =12
+                  LayoutOverflowY: =LayoutOverflow.Scroll
+                  PaddingBottom: =12
+                  PaddingLeft: =16
+                  PaddingRight: =16
+                  PaddingTop: =6
+                Children:
+                  - lblJrSecHoy:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =ColorValue(hexMuted)
+                        Size: =8
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        AlignInContainer: =AlignInContainer.Stretch
+                        FontWeight: =FontWeight.Bold
+                        Height: =20
+                        Text: ="HOY"
+                  - htmlJrHoy:
+                      Control: HtmlViewer@2.1.0
+                      Properties:
+                        AlignInContainer: =AlignInContainer.Stretch
+                        Height: =60
+                        HtmlText: |-
+                          ="<div style='display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;font-family:Segoe UI'>" &
+                          Concat(
+                              Table(
+                                  { L: "DEPARTAMENTO",   V: gJorSel.Departamento },
+                                  { L: "EN SITIO",       V: If(gJorSel.Sitio = "ADENTRO", "Adentro", "Afuera") },
+                                  { L: "RACHA",          V: gJorSel.Racha & " de " & gJorSel.ECons & " días" },
+                                  { L: "ÚLTIMO DÍA",     V: If(IsBlank(gJorSel.Ultimo), "—", Text(gJorSel.Ultimo, "[$-es]dd/mm/yyyy")) },
+                                  { L: "HE AUTORIZADAS", V: Text(gJorHE, "[$-es]0,0") & " h" }
+                              ),
+                              "<div style='background:#F8FAF5;border:1px solid #E3E8DD;border-radius:8px;padding:6px 10px'>" &
+                              "<div style='font-size:10px;font-weight:700;color:#6B7A6F'>" & L & "</div>" &
+                              "<div style='font-weight:700;color:#0E2018;font-size:13px'>" & V & "</div></div>"
+                          ) & "</div>"
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                  - lblJrSecJor:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =ColorValue(hexMuted)
+                        Size: =8
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        AlignInContainer: =AlignInContainer.Stretch
+                        FontWeight: =FontWeight.Bold
+                        Height: =20
+                        Text: ="JORNADA (DÍAS DE TRABAJO)"
+                  - galJrOpts:
+                      Control: Gallery@2.15.0
+                      Variant: BrowseLayout_Vertical_OneTextVariant_ver5.0
+                      Properties:
+                        AlignInContainer: =AlignInContainer.Stretch
+                        Height: =RoundUp(CountRows(colGruposJornada) / Max(1, RoundDown(Self.Width / 220, 0)), 0) * Self.TemplateHeight + 4
+                        Items: =Sort(colGruposJornada, If(Title = "L-V", 0, 1), SortOrder.Ascending, Title, SortOrder.Ascending)
+                        OnSelect: =Set(gJorEdJor, ThisItem.Title)
+                        ShowScrollbar: =false
+                        TemplatePadding: =4
+                        TemplateSize: =100
+                        WrapCount: =Max(1, RoundDown(Self.Width / 220, 0))
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                      Children:
+                        - lblJrOptsCard:
+                            Control: Label@2.5.1
+                            Properties:
+                              BorderColor: =If(gJorEdJor = ThisItem.Title, colDark, ColorValue(hexLine))
+                              BorderThickness: =If(gJorEdJor = ThisItem.Title, 3, 1)
+                              Fill: =RGBA(255, 255, 255, 1)
+                              Height: =Parent.TemplateHeight - 8
+                              Text: =""
+                              Width: =Parent.TemplateWidth - 8
+                              X: =0
+                              Y: =0
+                              RadiusBottomLeft: =10
+                              RadiusBottomRight: =10
+                              RadiusTopLeft: =10
+                              RadiusTopRight: =10
+                        - lblJrOptsTit:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =ColorValue(hexInk)
+                              Size: =10
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                              FontWeight: =FontWeight.Bold
+                              Height: =22
+                              Width: =Parent.TemplateWidth - 28
+                              X: =10
+                              Y: =6
+                              Text: =If(ThisItem.Title = "L-V", "Por defecto · " & CountRows(Filter(Split(Coalesce(ThisItem.DiasLaborales, ""), ";"), !IsBlank(Trim(Value)))) & " días", ThisItem.Title)
+                        - lblJrOptsDes:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =ColorValue(hexMuted)
+                              Size: =8
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                              Height: =18
+                              Width: =Parent.TemplateWidth - 28
+                              X: =10
+                              Y: =28
+                              Text: =If(ThisItem.Title = "L-V", "L-V", Coalesce(ThisItem.Descripcion, ""))
+                        - htmlJrOptsDias:
+                            Control: HtmlViewer@2.1.0
+                            Properties:
+                              Height: =28
+                              HtmlText: =Concat(Sequence(7), "<span style='display:inline-block;width:22px;height:22px;line-height:22px;margin-right:3px;border-radius:6px;text-align:center;font:700 11px Segoe UI;" & If((";" & Value & ";") in (";" & Substitute(Coalesce(ThisItem.DiasLaborales, ""), " ", "") & ";"), "background:#0C384C;color:#fff", "background:#F1F3EF;color:#9AA89D") & "'>" & Index(["L", "M", "M", "J", "V", "S", "D"], Value).Value & "</span>")
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Width: =Parent.TemplateWidth - 28
+                              X: =10
+                              Y: =48
+                        - lblJrOptsH:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =ColorValue(hexMuted)
+                              Size: =8
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                              Height: =18
+                              Width: =Parent.TemplateWidth - 28
+                              X: =10
+                              Y: =74
+                              Text: =ThisItem.HorasDia & " h/día · último día " & ThisItem.HorasUltimoDia & " h"
+                  - lblJrSecLim:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =ColorValue(hexMuted)
+                        Size: =8
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        AlignInContainer: =AlignInContainer.Stretch
+                        FontWeight: =FontWeight.Bold
+                        Height: =20
+                        Text: ="LÍMITES"
+                  - conJrLims:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        AlignInContainer: =AlignInContainer.Stretch
+                        FillPortions: =0
+                        Height: =120
+                        LayoutGap: =10
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                      Children:
+                        - conJrLimCons:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                              AlignInContainer: =AlignInContainer.Stretch
+                              BorderColor: =ColorValue(hexLine)
+                              BorderThickness: =1
+                              Fill: =RGBA(255, 255, 255, 1)
+                              FillPortions: =1
+                              LayoutAlignItems: =LayoutAlignItems.Stretch
+                              LayoutGap: =4
+                              PaddingBottom: =6
+                              PaddingLeft: =10
+                              PaddingRight: =10
+                              PaddingTop: =6
+                              RadiusBottomLeft: =10
+                              RadiusBottomRight: =10
+                              RadiusTopLeft: =10
+                              RadiusTopRight: =10
+                              Height: =118
+                            Children:
+                              - lblJrLimConsT:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Color: =ColorValue(hexMuted)
+                                    Size: =8
+                                    LayoutMinHeight: =16
+                                    LayoutMinWidth: =16
+                                    AlignInContainer: =AlignInContainer.Stretch
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =18
+                                    Text: ="DÍAS SEGUIDOS MÁX."
+                              - conJrLimConsTg:
+                                  Control: GroupContainer@1.5.0
+                                  Variant: AutoLayout
+                                  Properties:
+                                    LayoutDirection: =LayoutDirection.Horizontal
+                                    LayoutMinHeight: =16
+                                    LayoutMinWidth: =16
+                                    AlignInContainer: =AlignInContainer.Stretch
+                                    FillPortions: =0
+                                    Height: =30
+                                    LayoutAlignItems: =LayoutAlignItems.Center
+                                    LayoutGap: =6
+                                  Children:
+                                    - tglJrUsaCons:
+                                        Control: Classic/Toggle@2.1.0
+                                        Properties:
+                                          Default: =IsBlank(gJorSel.PCons)
+                                          FalseText: =""
+                                          Height: =28
+                                          TrueText: =""
+                                          Width: =56
+                                          LayoutMinHeight: =16
+                                          LayoutMinWidth: =16
+                                    - lblJrUsaCons:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          Color: =ColorValue(hexInk)
+                                          Size: =9
+                                          LayoutMinHeight: =16
+                                          LayoutMinWidth: =16
+                                          FillPortions: =1
+                                          Height: =28
+                                          Text: ="Usar " & gJorInh.SCons
+                              - txtJrPCons:
+                                  Control: Classic/TextInput@2.3.2
+                                  Properties:
+                                    BorderColor: =ColorValue(hexLine)
+                                    BorderThickness: =1
+                                    Default: =Text(Coalesce(gJorSel.PCons, gJorInh.Cons))
+                                    DelayOutput: =true
+                                    Height: =34
+                                    HintText: ="Número"
+                                    Size: =10
+                                    RadiusBottomLeft: =6
+                                    RadiusBottomRight: =6
+                                    RadiusTopLeft: =6
+                                    RadiusTopRight: =6
+                                    LayoutMinHeight: =16
+                                    LayoutMinWidth: =16
+                                    DisplayMode: =If(tglJrUsaCons.Value, DisplayMode.Disabled, DisplayMode.Edit)
+                                    Format: =TextFormat.Number
+                                    AlignInContainer: =AlignInContainer.Start
+                                    Width: =90
+                              - lblJrLimConsH:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Color: =If(tglJrUsaCons.Value, ColorValue(hexFaint), ColorValue("#7C3AED"))
+                                    Size: =8
+                                    LayoutMinHeight: =16
+                                    LayoutMinWidth: =16
+                                    Height: =18
+                                    Text: =If(tglJrUsaCons.Value, "Usa " & gJorInh.Cons & " (" & gJorInh.SCons & ")", "Ajuste solo para esta persona")
+                        - conJrLimSem:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                              AlignInContainer: =AlignInContainer.Stretch
+                              BorderColor: =ColorValue(hexLine)
+                              BorderThickness: =1
+                              Fill: =RGBA(255, 255, 255, 1)
+                              FillPortions: =1
+                              LayoutAlignItems: =LayoutAlignItems.Stretch
+                              LayoutGap: =4
+                              PaddingBottom: =6
+                              PaddingLeft: =10
+                              PaddingRight: =10
+                              PaddingTop: =6
+                              RadiusBottomLeft: =10
+                              RadiusBottomRight: =10
+                              RadiusTopLeft: =10
+                              RadiusTopRight: =10
+                              Height: =118
+                            Children:
+                              - lblJrLimSemT:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Color: =ColorValue(hexMuted)
+                                    Size: =8
+                                    LayoutMinHeight: =16
+                                    LayoutMinWidth: =16
+                                    AlignInContainer: =AlignInContainer.Stretch
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =18
+                                    Text: ="DÍAS POR SEMANA MÁX."
+                              - conJrLimSemTg:
+                                  Control: GroupContainer@1.5.0
+                                  Variant: AutoLayout
+                                  Properties:
+                                    LayoutDirection: =LayoutDirection.Horizontal
+                                    LayoutMinHeight: =16
+                                    LayoutMinWidth: =16
+                                    AlignInContainer: =AlignInContainer.Stretch
+                                    FillPortions: =0
+                                    Height: =30
+                                    LayoutAlignItems: =LayoutAlignItems.Center
+                                    LayoutGap: =6
+                                  Children:
+                                    - tglJrUsaSem:
+                                        Control: Classic/Toggle@2.1.0
+                                        Properties:
+                                          Default: =IsBlank(gJorSel.PSem)
+                                          FalseText: =""
+                                          Height: =28
+                                          TrueText: =""
+                                          Width: =56
+                                          LayoutMinHeight: =16
+                                          LayoutMinWidth: =16
+                                    - lblJrUsaSem:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          Color: =ColorValue(hexInk)
+                                          Size: =9
+                                          LayoutMinHeight: =16
+                                          LayoutMinWidth: =16
+                                          FillPortions: =1
+                                          Height: =28
+                                          Text: ="Usar " & gJorInh.SSem
+                              - txtJrPSem:
+                                  Control: Classic/TextInput@2.3.2
+                                  Properties:
+                                    BorderColor: =ColorValue(hexLine)
+                                    BorderThickness: =1
+                                    Default: =Text(Coalesce(gJorSel.PSem, gJorInh.Sem))
+                                    DelayOutput: =true
+                                    Height: =34
+                                    HintText: ="Número"
+                                    Size: =10
+                                    RadiusBottomLeft: =6
+                                    RadiusBottomRight: =6
+                                    RadiusTopLeft: =6
+                                    RadiusTopRight: =6
+                                    LayoutMinHeight: =16
+                                    LayoutMinWidth: =16
+                                    DisplayMode: =If(tglJrUsaSem.Value, DisplayMode.Disabled, DisplayMode.Edit)
+                                    Format: =TextFormat.Number
+                                    AlignInContainer: =AlignInContainer.Start
+                                    Width: =90
+                              - lblJrLimSemH:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Color: =If(tglJrUsaSem.Value, ColorValue(hexFaint), ColorValue("#7C3AED"))
+                                    Size: =8
+                                    LayoutMinHeight: =16
+                                    LayoutMinWidth: =16
+                                    Height: =18
+                                    Text: =If(tglJrUsaSem.Value, "Usa " & gJorInh.Sem & " (" & gJorInh.SSem & ")", "Ajuste solo para esta persona")
+                        - conJrLimHE:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                              AlignInContainer: =AlignInContainer.Stretch
+                              BorderColor: =ColorValue(hexLine)
+                              BorderThickness: =1
+                              Fill: =RGBA(255, 255, 255, 1)
+                              FillPortions: =1
+                              LayoutAlignItems: =LayoutAlignItems.Stretch
+                              LayoutGap: =4
+                              PaddingBottom: =6
+                              PaddingLeft: =10
+                              PaddingRight: =10
+                              PaddingTop: =6
+                              RadiusBottomLeft: =10
+                              RadiusBottomRight: =10
+                              RadiusTopLeft: =10
+                              RadiusTopRight: =10
+                              Height: =118
+                            Children:
+                              - lblJrLimHET:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Color: =ColorValue(hexMuted)
+                                    Size: =8
+                                    LayoutMinHeight: =16
+                                    LayoutMinWidth: =16
+                                    AlignInContainer: =AlignInContainer.Stretch
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =18
+                                    Text: ="HORAS EXTRAS POR DÍA"
+                              - conJrLimHETg:
+                                  Control: GroupContainer@1.5.0
+                                  Variant: AutoLayout
+                                  Properties:
+                                    LayoutDirection: =LayoutDirection.Horizontal
+                                    LayoutMinHeight: =16
+                                    LayoutMinWidth: =16
+                                    AlignInContainer: =AlignInContainer.Stretch
+                                    FillPortions: =0
+                                    Height: =30
+                                    LayoutAlignItems: =LayoutAlignItems.Center
+                                    LayoutGap: =6
+                                  Children:
+                                    - tglJrUsaHE:
+                                        Control: Classic/Toggle@2.1.0
+                                        Properties:
+                                          Default: =IsBlank(gJorSel.PHE)
+                                          FalseText: =""
+                                          Height: =28
+                                          TrueText: =""
+                                          Width: =56
+                                          LayoutMinHeight: =16
+                                          LayoutMinWidth: =16
+                                    - lblJrUsaHE:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          Color: =ColorValue(hexInk)
+                                          Size: =9
+                                          LayoutMinHeight: =16
+                                          LayoutMinWidth: =16
+                                          FillPortions: =1
+                                          Height: =28
+                                          Text: ="Usar " & gJorInh.SHE
+                              - txtJrPHE:
+                                  Control: Classic/TextInput@2.3.2
+                                  Properties:
+                                    BorderColor: =ColorValue(hexLine)
+                                    BorderThickness: =1
+                                    Default: =Text(Coalesce(gJorSel.PHE, gJorInh.HE))
+                                    DelayOutput: =true
+                                    Height: =34
+                                    HintText: ="Número"
+                                    Size: =10
+                                    RadiusBottomLeft: =6
+                                    RadiusBottomRight: =6
+                                    RadiusTopLeft: =6
+                                    RadiusTopRight: =6
+                                    LayoutMinHeight: =16
+                                    LayoutMinWidth: =16
+                                    DisplayMode: =If(tglJrUsaHE.Value, DisplayMode.Disabled, DisplayMode.Edit)
+                                    Format: =TextFormat.Number
+                                    AlignInContainer: =AlignInContainer.Start
+                                    Width: =90
+                              - lblJrLimHEH:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Color: =If(tglJrUsaHE.Value, ColorValue(hexFaint), ColorValue("#7C3AED"))
+                                    Size: =8
+                                    LayoutMinHeight: =16
+                                    LayoutMinWidth: =16
+                                    Height: =18
+                                    Text: =If(tglJrUsaHE.Value, "Usa " & gJorInh.HE & " h (" & gJorInh.SHE & ")", "Ajuste solo para esta persona")
+                  - lblJrSecExc:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =ColorValue(hexMuted)
+                        Size: =8
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        AlignInContainer: =AlignInContainer.Stretch
+                        FontWeight: =FontWeight.Bold
+                        Height: =20
+                        Text: ="EXCEPCIÓN DE EMERGENCIA"
+                  - conJrExc:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        AlignInContainer: =AlignInContainer.Stretch
+                        FillPortions: =0
+                        Height: =58
+                        LayoutGap: =10
+                        LayoutAlignItems: =LayoutAlignItems.End
+                      Children:
+                        - conJrExcF:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                              FillPortions: =1
+                              Height: =56
+                              LayoutAlignItems: =LayoutAlignItems.Stretch
+                              LayoutGap: =2
+                            Children:
+                              - lblJrExcK:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Color: =ColorValue(hexMuted)
+                                    Size: =8
+                                    LayoutMinHeight: =16
+                                    LayoutMinWidth: =16
+                                    AlignInContainer: =AlignInContainer.Stretch
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =18
+                                    Text: ="PUEDE PASAR EL LÍMITE DE DÍAS HASTA (vacío = sin excepción)"
+                              - dpJrPExc:
+                                  Control: ModernDatePicker@1.0.2
+                                  Properties:
+                                    DefaultDate: =gJorSel.Excepcion
+                                    Format: ="dd/mm/yyyy"
+                                    Height: =34
+                                    Placeholder: ="Sin excepción"
+                                    LayoutMinHeight: =16
+                                    LayoutMinWidth: =16
+                        - btnJrQuitarExc:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderColor: =ColorValue(hexLine)
+                              BorderThickness: =1
+                              Color: =ColorValue(hexInk)
+                              Fill: =RGBA(255, 255, 255, 1)
+                              HoverColor: =ColorValue(hexInk)
+                              HoverFill: =ColorValue(hexSurface2)
+                              RadiusBottomLeft: =6
+                              RadiusBottomRight: =6
+                              RadiusTopLeft: =6
+                              RadiusTopRight: =6
+                              FontWeight: =FontWeight.Semibold
+                              Height: =34
+                              OnSelect: |-
+                                =Reset(dpJrPExc); Set(gJorSel, Patch(gJorSel, { Excepcion: Blank() })); Reset(dpJrPExc)
+                              Size: =9
+                              Text: ="Quitar excepción"
+                              Width: =140
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                  - lblJrSecOtros:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =ColorValue(hexMuted)
+                        Size: =8
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        AlignInContainer: =AlignInContainer.Stretch
+                        FontWeight: =FontWeight.Bold
+                        Height: =20
+                        Text: ="OTROS"
+                  - conJrOtros:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        AlignInContainer: =AlignInContainer.Stretch
+                        FillPortions: =0
+                        Height: =58
+                        LayoutGap: =10
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                      Children:
+                        - conJrSedeF:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                              FillPortions: =1
+                              LayoutAlignItems: =LayoutAlignItems.Stretch
+                              LayoutGap: =2
+                            Children:
+                              - lblJrSedeK:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Color: =ColorValue(hexMuted)
+                                    Size: =8
+                                    LayoutMinHeight: =16
+                                    LayoutMinWidth: =16
+                                    AlignInContainer: =AlignInContainer.Stretch
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =18
+                                    Text: ="SEDE DE GARITA"
+                              - txtJrPSede:
+                                  Control: Classic/TextInput@2.3.2
+                                  Properties:
+                                    BorderColor: =ColorValue(hexLine)
+                                    BorderThickness: =1
+                                    Default: =gJorSel.Sede
+                                    DelayOutput: =true
+                                    Height: =34
+                                    HintText: ="Ej. RD"
+                                    Size: =10
+                                    RadiusBottomLeft: =6
+                                    RadiusBottomRight: =6
+                                    RadiusTopLeft: =6
+                                    RadiusTopRight: =6
+                                    LayoutMinHeight: =16
+                                    LayoutMinWidth: =16
+                        - conJrCorF:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                              FillPortions: =2
+                              LayoutAlignItems: =LayoutAlignItems.Stretch
+                              LayoutGap: =2
+                            Children:
+                              - lblJrCorK:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Color: =ColorValue(hexMuted)
+                                    Size: =8
+                                    LayoutMinHeight: =16
+                                    LayoutMinWidth: =16
+                                    AlignInContainer: =AlignInContainer.Stretch
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =18
+                                    Text: ="CORREO DEL SUPERVISOR (AVISOS)"
+                              - txtJrPCorreo:
+                                  Control: Classic/TextInput@2.3.2
+                                  Properties:
+                                    BorderColor: =ColorValue(hexLine)
+                                    BorderThickness: =1
+                                    Default: =gJorSel.Correo
+                                    DelayOutput: =true
+                                    Height: =34
+                                    HintText: ="correo@empresa.com"
+                                    Size: =10
+                                    RadiusBottomLeft: =6
+                                    RadiusBottomRight: =6
+                                    RadiusTopLeft: =6
+                                    RadiusTopRight: =6
+                                    LayoutMinHeight: =16
+                                    LayoutMinWidth: =16
+            - conJrPerFoot:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutMinHeight: =16
+                  LayoutMinWidth: =16
+                  AlignInContainer: =AlignInContainer.Stretch
+                  Fill: =ColorValue(hexSurface2)
+                  FillPortions: =0
+                  Height: =58
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutGap: =10
+                  LayoutJustifyContent: =LayoutJustifyContent.End
+                  PaddingLeft: =16
+                  PaddingRight: =16
+                Children:
+                  - btnJrPerCancelar:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =ColorValue(hexLine)
+                        BorderThickness: =1
+                        Color: =ColorValue(hexInk)
+                        Fill: =RGBA(255, 255, 255, 1)
+                        HoverColor: =ColorValue(hexInk)
+                        HoverFill: =ColorValue(hexSurface2)
+                        RadiusBottomLeft: =6
+                        RadiusBottomRight: =6
+                        RadiusTopLeft: =6
+                        RadiusTopRight: =6
+                        FontWeight: =FontWeight.Semibold
+                        Height: =36
+                        OnSelect: =Set(varPopJorPer, false)
+                        Size: =10
+                        Text: ="Cancelar"
+                        Width: =110
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                  - btnJrPerGuardar:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderThickness: =0
+                        Color: =ColorValue(hexInk)
+                        Fill: =colGreen
+                        HoverColor: =ColorValue(hexInk)
+                        HoverFill: =ColorFade(colGreen, -0.12)
+                        DisabledFill: =ColorFade(colGreen, 0.5)
+                        DisabledColor: =ColorValue(hexInk)
+                        RadiusBottomLeft: =6
+                        RadiusBottomRight: =6
+                        RadiusTopLeft: =6
+                        RadiusTopRight: =6
+                        FontWeight: =FontWeight.Semibold
+                        Height: =36
+                        OnSelect: |-
+                          =If(
+                              (!tglJrUsaCons.Value And Value(txtJrPCons.Text) <= 0) Or (!tglJrUsaSem.Value And Value(txtJrPSem.Text) <= 0) Or (!tglJrUsaHE.Value And Value(txtJrPHE.Text) < 0),
+                              Notify("⚠️ Revisa los límites: deben ser números mayores que 0.", NotificationType.Warning),
+                              IfError(
+                                  Patch(
+                                      CATALOGO_PERSONAL1,
+                                      LookUp(CATALOGO_PERSONAL1, ID = gJorSel.ID),
+                                      {
+                                          GrupoJornada:        If(gJorEdJor = "L-V", Blank(), gJorEdJor),
+                                          MaxDiasConsecutivos: If(tglJrUsaCons.Value, Blank(), Value(txtJrPCons.Text)),
+                                          MaxDiasSemana:       If(tglJrUsaSem.Value, Blank(), Value(txtJrPSem.Text)),
+                                          TopeDiarioHE:        If(tglJrUsaHE.Value, Blank(), Value(txtJrPHE.Text)),
+                                          ExcepcionHasta:      dpJrPExc.SelectedDate,
+                                          SEDE:                Upper(Trim(txtJrPSede.Text)),
+                                          CorreoSupervisor:    Lower(Trim(txtJrPCorreo.Text))
+                                      }
+                                  );
+                                  Set(varPopJorPer, false);
+                                  Select(btnCargarJornada);
+                                  Notify("✅ Jornada y límites guardados para " & gJorSel.Nombre & ".", NotificationType.Success),
+                                  Notify("❌ No se pudo guardar: " & FirstError.Message, NotificationType.Error)
+                              )
+                          )
+                        Size: =10
+                        Text: ="💾 Guardar"
+                        Width: =150
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+- conPopJorAsig:
+    Control: GroupContainer@1.5.0
+    Variant: ManualLayout
+    Properties:
+      Fill: =RGBA(16, 30, 44, 0.55)
+      Height: =Parent.Height
+      Visible: =varPopJorAsig
+      Width: =Parent.Width
+      X: =0
+      Y: =0
+    Children:
+      - conJrAsigCard:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Fill: =RGBA(255, 255, 255, 1)
+            Height: =Min(520, Parent.Height - 24)
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Vertical
+            Width: =Min(560, Parent.Width - 24)
+            X: =(Parent.Width - Self.Width) / 2
+            Y: =(Parent.Height - Self.Height) / 2
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            LayoutMinHeight: =16
+            LayoutMinWidth: =16
+          Children:
+            - conJrAsigHead:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutMinHeight: =16
+                  LayoutMinWidth: =16
+                  AlignInContainer: =AlignInContainer.Stretch
+                  FillPortions: =0
+                  Height: =52
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  PaddingLeft: =16
+                  PaddingRight: =12
+                Children:
+                  - lblJrAsigTit:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =ColorValue(hexInk)
+                        Size: =12
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        FillPortions: =1
+                        FontWeight: =FontWeight.Bold
+                        Height: =30
+                        Text: ="🗓️ Asignar jornada a " & CountRows(colJorSel) & " persona(s)"
+                  - icoJrAsigTitX:
+                      Control: ModernIcon@1.1.3
+                      Properties:
+                        Height: =26
+                        Icon: ="Dismiss"
+                        IconColor: =ColorValue(hexMuted)
+                        OnSelect: =Set(varPopJorAsig, false)
+                        Width: =26
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+            - conJrAsigBody:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutMinHeight: =16
+                  LayoutMinWidth: =16
+                  AlignInContainer: =AlignInContainer.Stretch
+                  FillPortions: =1
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutGap: =12
+                  LayoutOverflowY: =LayoutOverflow.Scroll
+                  PaddingBottom: =12
+                  PaddingLeft: =16
+                  PaddingRight: =16
+                  PaddingTop: =6
+                Children:
+                  - galJrAsigOpts:
+                      Control: Gallery@2.15.0
+                      Variant: BrowseLayout_Vertical_OneTextVariant_ver5.0
+                      Properties:
+                        AlignInContainer: =AlignInContainer.Stretch
+                        Height: =RoundUp(CountRows(colGruposJornada) / Max(1, RoundDown(Self.Width / 220, 0)), 0) * Self.TemplateHeight + 4
+                        Items: =Sort(colGruposJornada, If(Title = "L-V", 0, 1), SortOrder.Ascending, Title, SortOrder.Ascending)
+                        OnSelect: =Set(gJorAsig, ThisItem.Title)
+                        ShowScrollbar: =false
+                        TemplatePadding: =4
+                        TemplateSize: =100
+                        WrapCount: =Max(1, RoundDown(Self.Width / 220, 0))
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                      Children:
+                        - lblJrAsigOptsCard:
+                            Control: Label@2.5.1
+                            Properties:
+                              BorderColor: =If(gJorAsig = ThisItem.Title, colDark, ColorValue(hexLine))
+                              BorderThickness: =If(gJorAsig = ThisItem.Title, 3, 1)
+                              Fill: =RGBA(255, 255, 255, 1)
+                              Height: =Parent.TemplateHeight - 8
+                              Text: =""
+                              Width: =Parent.TemplateWidth - 8
+                              X: =0
+                              Y: =0
+                              RadiusBottomLeft: =10
+                              RadiusBottomRight: =10
+                              RadiusTopLeft: =10
+                              RadiusTopRight: =10
+                        - lblJrAsigOptsTit:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =ColorValue(hexInk)
+                              Size: =10
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                              FontWeight: =FontWeight.Bold
+                              Height: =22
+                              Width: =Parent.TemplateWidth - 28
+                              X: =10
+                              Y: =6
+                              Text: =If(ThisItem.Title = "L-V", "Por defecto · " & CountRows(Filter(Split(Coalesce(ThisItem.DiasLaborales, ""), ";"), !IsBlank(Trim(Value)))) & " días", ThisItem.Title)
+                        - lblJrAsigOptsDes:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =ColorValue(hexMuted)
+                              Size: =8
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                              Height: =18
+                              Width: =Parent.TemplateWidth - 28
+                              X: =10
+                              Y: =28
+                              Text: =If(ThisItem.Title = "L-V", "L-V", Coalesce(ThisItem.Descripcion, ""))
+                        - htmlJrAsigOptsDias:
+                            Control: HtmlViewer@2.1.0
+                            Properties:
+                              Height: =28
+                              HtmlText: =Concat(Sequence(7), "<span style='display:inline-block;width:22px;height:22px;line-height:22px;margin-right:3px;border-radius:6px;text-align:center;font:700 11px Segoe UI;" & If((";" & Value & ";") in (";" & Substitute(Coalesce(ThisItem.DiasLaborales, ""), " ", "") & ";"), "background:#0C384C;color:#fff", "background:#F1F3EF;color:#9AA89D") & "'>" & Index(["L", "M", "M", "J", "V", "S", "D"], Value).Value & "</span>")
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Width: =Parent.TemplateWidth - 28
+                              X: =10
+                              Y: =48
+                        - lblJrAsigOptsH:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =ColorValue(hexMuted)
+                              Size: =8
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                              Height: =18
+                              Width: =Parent.TemplateWidth - 28
+                              X: =10
+                              Y: =74
+                              Text: =ThisItem.HorasDia & " h/día · último día " & ThisItem.HorasUltimoDia & " h"
+            - conJrAsigFoot:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutMinHeight: =16
+                  LayoutMinWidth: =16
+                  AlignInContainer: =AlignInContainer.Stretch
+                  Fill: =ColorValue(hexSurface2)
+                  FillPortions: =0
+                  Height: =58
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutGap: =10
+                  LayoutJustifyContent: =LayoutJustifyContent.End
+                  PaddingLeft: =16
+                  PaddingRight: =16
+                Children:
+                  - btnJrAsigCancelar:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =ColorValue(hexLine)
+                        BorderThickness: =1
+                        Color: =ColorValue(hexInk)
+                        Fill: =RGBA(255, 255, 255, 1)
+                        HoverColor: =ColorValue(hexInk)
+                        HoverFill: =ColorValue(hexSurface2)
+                        RadiusBottomLeft: =6
+                        RadiusBottomRight: =6
+                        RadiusTopLeft: =6
+                        RadiusTopRight: =6
+                        FontWeight: =FontWeight.Semibold
+                        Height: =36
+                        OnSelect: =Set(varPopJorAsig, false)
+                        Size: =10
+                        Text: ="Cancelar"
+                        Width: =110
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                  - btnJrAsigOk:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderThickness: =0
+                        Color: =ColorValue(hexInk)
+                        Fill: =colGreen
+                        HoverColor: =ColorValue(hexInk)
+                        HoverFill: =ColorFade(colGreen, -0.12)
+                        DisabledFill: =ColorFade(colGreen, 0.5)
+                        DisabledColor: =ColorValue(hexInk)
+                        RadiusBottomLeft: =6
+                        RadiusBottomRight: =6
+                        RadiusTopLeft: =6
+                        RadiusTopRight: =6
+                        FontWeight: =FontWeight.Semibold
+                        Height: =36
+                        OnSelect: |-
+                          =With(
+                              { _j: If(gJorAsig = "L-V", Blank(), gJorAsig), _n: CountRows(colJorSel) },
+                              IfError(
+                                  ForAll(colJorSel As _s, Patch(CATALOGO_PERSONAL1, LookUp(CATALOGO_PERSONAL1, ID = _s.ID), { GrupoJornada: _j }));
+                                  Clear(colJorSel);
+                                  Set(varPopJorAsig, false);
+                                  Select(btnCargarJornada);
+                                  Notify("✅ Jornada " & gJorAsig & " asignada a " & _n & " persona(s).", NotificationType.Success),
+                                  Notify("❌ No se pudo asignar: " & FirstError.Message, NotificationType.Error)
+                              )
+                          )
+                        Size: =10
+                        Text: ="Asignar"
+                        Width: =130
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+- conPopJorGru:
+    Control: GroupContainer@1.5.0
+    Variant: ManualLayout
+    Properties:
+      Fill: =RGBA(16, 30, 44, 0.55)
+      Height: =Parent.Height
+      Visible: =varPopJorGru
+      Width: =Parent.Width
+      X: =0
+      Y: =0
+    Children:
+      - conJrGruCard:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Fill: =RGBA(255, 255, 255, 1)
+            Height: =Min(500, Parent.Height - 24)
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Vertical
+            Width: =Min(560, Parent.Width - 24)
+            X: =(Parent.Width - Self.Width) / 2
+            Y: =(Parent.Height - Self.Height) / 2
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            LayoutMinHeight: =16
+            LayoutMinWidth: =16
+          Children:
+            - conJrGruHead:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutMinHeight: =16
+                  LayoutMinWidth: =16
+                  AlignInContainer: =AlignInContainer.Stretch
+                  FillPortions: =0
+                  Height: =52
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  PaddingLeft: =16
+                  PaddingRight: =12
+                Children:
+                  - lblJrGruTit:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =ColorValue(hexInk)
+                        Size: =12
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        FillPortions: =1
+                        FontWeight: =FontWeight.Bold
+                        Height: =30
+                        Text: =If(IsBlank(gJorGEd), "➕ Nueva jornada", "✏️ Jornada " & gJorGEd.Title)
+                  - icoJrGruTitX:
+                      Control: ModernIcon@1.1.3
+                      Properties:
+                        Height: =26
+                        Icon: ="Dismiss"
+                        IconColor: =ColorValue(hexMuted)
+                        OnSelect: =Set(varPopJorGru, false)
+                        Width: =26
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+            - conJrGruBody:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutMinHeight: =16
+                  LayoutMinWidth: =16
+                  AlignInContainer: =AlignInContainer.Stretch
+                  FillPortions: =1
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutGap: =12
+                  LayoutOverflowY: =LayoutOverflow.Scroll
+                  PaddingBottom: =12
+                  PaddingLeft: =16
+                  PaddingRight: =16
+                  PaddingTop: =6
+                Children:
+                  - conJrGF1:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        AlignInContainer: =AlignInContainer.Stretch
+                        FillPortions: =0
+                        Height: =58
+                        LayoutGap: =10
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                      Children:
+                        - conJrGCodF:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                              FillPortions: =1
+                              LayoutAlignItems: =LayoutAlignItems.Stretch
+                              LayoutGap: =2
+                            Children:
+                              - lblJrGCodK:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Color: =ColorValue(hexMuted)
+                                    Size: =8
+                                    LayoutMinHeight: =16
+                                    LayoutMinWidth: =16
+                                    AlignInContainer: =AlignInContainer.Stretch
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =18
+                                    Text: ="CÓDIGO (TITLE)"
+                              - txtJrGCod:
+                                  Control: Classic/TextInput@2.3.2
+                                  Properties:
+                                    BorderColor: =ColorValue(hexLine)
+                                    BorderThickness: =1
+                                    Default: =Coalesce(gJorGEd.Title, "")
+                                    DelayOutput: =true
+                                    Height: =34
+                                    HintText: ="Ej. LUN-VIE"
+                                    Size: =10
+                                    RadiusBottomLeft: =6
+                                    RadiusBottomRight: =6
+                                    RadiusTopLeft: =6
+                                    RadiusTopRight: =6
+                                    LayoutMinHeight: =16
+                                    LayoutMinWidth: =16
+                                    DisplayMode: =If(IsBlank(gJorGEd), DisplayMode.Edit, DisplayMode.Disabled)
+                        - conJrGDesF:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                              FillPortions: =2
+                              LayoutAlignItems: =LayoutAlignItems.Stretch
+                              LayoutGap: =2
+                            Children:
+                              - lblJrGDesK:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Color: =ColorValue(hexMuted)
+                                    Size: =8
+                                    LayoutMinHeight: =16
+                                    LayoutMinWidth: =16
+                                    AlignInContainer: =AlignInContainer.Stretch
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =18
+                                    Text: ="DESCRIPCIÓN"
+                              - txtJrGDes:
+                                  Control: Classic/TextInput@2.3.2
+                                  Properties:
+                                    BorderColor: =ColorValue(hexLine)
+                                    BorderThickness: =1
+                                    Default: =Coalesce(gJorGEd.Descripcion, "")
+                                    DelayOutput: =true
+                                    Height: =34
+                                    HintText: ="Ej. Solo lunes a viernes"
+                                    Size: =10
+                                    RadiusBottomLeft: =6
+                                    RadiusBottomRight: =6
+                                    RadiusTopLeft: =6
+                                    RadiusTopRight: =6
+                                    LayoutMinHeight: =16
+                                    LayoutMinWidth: =16
+                  - lblJrGDiasK:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =ColorValue(hexMuted)
+                        Size: =8
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        AlignInContainer: =AlignInContainer.Stretch
+                        FontWeight: =FontWeight.Bold
+                        Height: =20
+                        Text: ="DÍAS DE TRABAJO (toca para marcar o quitar)"
+                  - galJrGDias:
+                      Control: Gallery@2.15.0
+                      Variant: BrowseLayout_Horizontal_TwoTextOneImageVariant_ver5.0
+                      Properties:
+                        AlignInContainer: =AlignInContainer.Stretch
+                        Height: =44
+                        Items: =Sequence(7)
+                        OnSelect: |-
+                          =If((ThisItem.Value in colJorGDias.N), RemoveIf(colJorGDias, N = ThisItem.Value), Collect(colJorGDias, { N: ThisItem.Value }))
+                        ShowScrollbar: =false
+                        TemplatePadding: =3
+                        TemplateSize: =44
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                      Children:
+                        - lblJrGDia:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =If((ThisItem.Value in colJorGDias.N), RGBA(255, 255, 255, 1), ColorValue(hexFaint))
+                              Size: =10
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                              Align: =Align.Center
+                              Fill: =If((ThisItem.Value in colJorGDias.N), colDark, ColorValue("#F1F3EF"))
+                              FontWeight: =FontWeight.Bold
+                              Height: =Parent.TemplateHeight
+                              Width: =Parent.TemplateWidth
+                              X: =0
+                              Y: =0
+                              RadiusBottomLeft: =8
+                              RadiusBottomRight: =8
+                              RadiusTopLeft: =8
+                              RadiusTopRight: =8
+                              Text: =Index(["L", "M", "M", "J", "V", "S", "D"], ThisItem.Value).Value
+                  - conJrGF2:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        AlignInContainer: =AlignInContainer.Stretch
+                        FillPortions: =0
+                        Height: =58
+                        LayoutGap: =10
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                      Children:
+                        - conJrGHF:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                              FillPortions: =1
+                              LayoutAlignItems: =LayoutAlignItems.Stretch
+                              LayoutGap: =2
+                            Children:
+                              - lblJrGHK:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Color: =ColorValue(hexMuted)
+                                    Size: =8
+                                    LayoutMinHeight: =16
+                                    LayoutMinWidth: =16
+                                    AlignInContainer: =AlignInContainer.Stretch
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =18
+                                    Text: ="HORAS POR DÍA"
+                              - txtJrGH:
+                                  Control: Classic/TextInput@2.3.2
+                                  Properties:
+                                    BorderColor: =ColorValue(hexLine)
+                                    BorderThickness: =1
+                                    Default: =Text(Coalesce(gJorGEd.HorasDia, 8))
+                                    DelayOutput: =true
+                                    Height: =34
+                                    HintText: ="8"
+                                    Size: =10
+                                    RadiusBottomLeft: =6
+                                    RadiusBottomRight: =6
+                                    RadiusTopLeft: =6
+                                    RadiusTopRight: =6
+                                    LayoutMinHeight: =16
+                                    LayoutMinWidth: =16
+                                    Format: =TextFormat.Number
+                        - conJrGHuF:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                              FillPortions: =1
+                              LayoutAlignItems: =LayoutAlignItems.Stretch
+                              LayoutGap: =2
+                            Children:
+                              - lblJrGHuK:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Color: =ColorValue(hexMuted)
+                                    Size: =8
+                                    LayoutMinHeight: =16
+                                    LayoutMinWidth: =16
+                                    AlignInContainer: =AlignInContainer.Stretch
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =18
+                                    Text: ="HORAS DEL ÚLTIMO DÍA"
+                              - txtJrGHu:
+                                  Control: Classic/TextInput@2.3.2
+                                  Properties:
+                                    BorderColor: =ColorValue(hexLine)
+                                    BorderThickness: =1
+                                    Default: =Text(Coalesce(gJorGEd.HorasUltimoDia, 8))
+                                    DelayOutput: =true
+                                    Height: =34
+                                    HintText: ="8"
+                                    Size: =10
+                                    RadiusBottomLeft: =6
+                                    RadiusBottomRight: =6
+                                    RadiusTopLeft: =6
+                                    RadiusTopRight: =6
+                                    LayoutMinHeight: =16
+                                    LayoutMinWidth: =16
+                                    Format: =TextFormat.Number
+                  - lblJrGNota:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =ColorValue(hexMuted)
+                        Size: =8
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        AlignInContainer: =AlignInContainer.Stretch
+                        AutoHeight: =true
+                        Text: |-
+                          =If(gJorGEd.Title = "L-V", "L-V es la jornada por defecto: su código no se cambia porque la app la busca por ese nombre.", IsBlank(gJorGEd), "El código no se puede cambiar después: las personas quedan ligadas a él.", "")
+            - conJrGruFoot:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutMinHeight: =16
+                  LayoutMinWidth: =16
+                  AlignInContainer: =AlignInContainer.Stretch
+                  Fill: =ColorValue(hexSurface2)
+                  FillPortions: =0
+                  Height: =58
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutGap: =10
+                  LayoutJustifyContent: =LayoutJustifyContent.End
+                  PaddingLeft: =16
+                  PaddingRight: =16
+                Children:
+                  - btnJrGCancelar:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =ColorValue(hexLine)
+                        BorderThickness: =1
+                        Color: =ColorValue(hexInk)
+                        Fill: =RGBA(255, 255, 255, 1)
+                        HoverColor: =ColorValue(hexInk)
+                        HoverFill: =ColorValue(hexSurface2)
+                        RadiusBottomLeft: =6
+                        RadiusBottomRight: =6
+                        RadiusTopLeft: =6
+                        RadiusTopRight: =6
+                        FontWeight: =FontWeight.Semibold
+                        Height: =36
+                        OnSelect: =Set(varPopJorGru, false)
+                        Size: =10
+                        Text: ="Cancelar"
+                        Width: =110
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                  - btnJrGGuardar:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderThickness: =0
+                        Color: =ColorValue(hexInk)
+                        Fill: =colGreen
+                        HoverColor: =ColorValue(hexInk)
+                        HoverFill: =ColorFade(colGreen, -0.12)
+                        DisabledFill: =ColorFade(colGreen, 0.5)
+                        DisabledColor: =ColorValue(hexInk)
+                        RadiusBottomLeft: =6
+                        RadiusBottomRight: =6
+                        RadiusTopLeft: =6
+                        RadiusTopRight: =6
+                        FontWeight: =FontWeight.Semibold
+                        Height: =36
+                        OnSelect: |-
+                          =With(
+                              { _cod: Upper(Trim(txtJrGCod.Text)), _dias: Concat(Sort(colJorGDias, N, SortOrder.Ascending), N, ";") },
+                              If(
+                                  IsBlank(_cod), Notify("⚠️ Escribe el código de la jornada (ej. LUN-VIE).", NotificationType.Warning),
+                                  IsEmpty(colJorGDias), Notify("⚠️ Marca al menos un día de trabajo.", NotificationType.Warning),
+                                  IsBlank(gJorGEd) And !IsBlank(LookUp(CONFIG_GRUPOS_JORNADA, Title = _cod)), Notify("⚠️ Ya existe una jornada con ese código.", NotificationType.Warning),
+                                  IfError(
+                                      Patch(
+                                          CONFIG_GRUPOS_JORNADA,
+                                          Coalesce(LookUp(CONFIG_GRUPOS_JORNADA, Title = _cod), Defaults(CONFIG_GRUPOS_JORNADA)),
+                                          {
+                                              Title:          _cod,
+                                              Descripcion:    Trim(txtJrGDes.Text),
+                                              DiasLaborales:  _dias,
+                                              HorasDia:       Value(txtJrGH.Text),
+                                              HorasUltimoDia: Value(txtJrGHu.Text),
+                                              Activo:         true
+                                          }
+                                      );
+                                      Set(varPopJorGru, false);
+                                      Select(btnCargarJornada);
+                                      Notify("✅ Jornada " & _cod & " guardada.", NotificationType.Success),
+                                      Notify("❌ No se pudo guardar: " & FirstError.Message, NotificationType.Error)
+                                  )
+                              )
+                          )
+                        Size: =10
+                        Text: ="💾 Guardar jornada"
+                        Width: =170
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+- conPopJorDep:
+    Control: GroupContainer@1.5.0
+    Variant: ManualLayout
+    Properties:
+      Fill: =RGBA(16, 30, 44, 0.55)
+      Height: =Parent.Height
+      Visible: =varPopJorDep
+      Width: =Parent.Width
+      X: =0
+      Y: =0
+    Children:
+      - conJrDepCard:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Fill: =RGBA(255, 255, 255, 1)
+            Height: =Min(600, Parent.Height - 24)
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Vertical
+            Width: =Min(600, Parent.Width - 24)
+            X: =(Parent.Width - Self.Width) / 2
+            Y: =(Parent.Height - Self.Height) / 2
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            LayoutMinHeight: =16
+            LayoutMinWidth: =16
+          Children:
+            - conJrDepHead:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutMinHeight: =16
+                  LayoutMinWidth: =16
+                  AlignInContainer: =AlignInContainer.Stretch
+                  FillPortions: =0
+                  Height: =52
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  PaddingLeft: =16
+                  PaddingRight: =12
+                Children:
+                  - lblJrDepTit:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =ColorValue(hexInk)
+                        Size: =12
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        FillPortions: =1
+                        FontWeight: =FontWeight.Bold
+                        Height: =30
+                        Text: =If(IsBlank(gJorDEd), "➕ Nuevo departamento", "✏️ " & gJorDEd.Title)
+                  - icoJrDepTitX:
+                      Control: ModernIcon@1.1.3
+                      Properties:
+                        Height: =26
+                        Icon: ="Dismiss"
+                        IconColor: =ColorValue(hexMuted)
+                        OnSelect: =Set(varPopJorDep, false)
+                        Width: =26
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+            - conJrDepBody:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutMinHeight: =16
+                  LayoutMinWidth: =16
+                  AlignInContainer: =AlignInContainer.Stretch
+                  FillPortions: =1
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutGap: =12
+                  LayoutOverflowY: =LayoutOverflow.Scroll
+                  PaddingBottom: =12
+                  PaddingLeft: =16
+                  PaddingRight: =16
+                  PaddingTop: =6
+                Children:
+                  - conJrDNomF:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        AlignInContainer: =AlignInContainer.Stretch
+                        FillPortions: =0
+                        Height: =58
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutGap: =2
+                      Children:
+                        - lblJrDNomK:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =ColorValue(hexMuted)
+                              Size: =8
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                              AlignInContainer: =AlignInContainer.Stretch
+                              FontWeight: =FontWeight.Semibold
+                              Height: =18
+                              Text: ="DEPARTAMENTO (EXACTO, COMO EN EL CATÁLOGO)"
+                        - txtJrDNom:
+                            Control: Classic/TextInput@2.3.2
+                            Properties:
+                              BorderColor: =ColorValue(hexLine)
+                              BorderThickness: =1
+                              Default: =Coalesce(gJorDEd.Title, "")
+                              DelayOutput: =true
+                              Height: =34
+                              HintText: ="Ej. NURSERY"
+                              Size: =10
+                              RadiusBottomLeft: =6
+                              RadiusBottomRight: =6
+                              RadiusTopLeft: =6
+                              RadiusTopRight: =6
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                              DisplayMode: =If(IsBlank(gJorDEd), DisplayMode.Edit, DisplayMode.Disabled)
+                  - conJrDF1:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        AlignInContainer: =AlignInContainer.Stretch
+                        FillPortions: =0
+                        Height: =58
+                        LayoutGap: =10
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                      Children:
+                        - conJrDConsF:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                              FillPortions: =1
+                              LayoutAlignItems: =LayoutAlignItems.Stretch
+                              LayoutGap: =2
+                            Children:
+                              - lblJrDConsK:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Color: =ColorValue(hexMuted)
+                                    Size: =8
+                                    LayoutMinHeight: =16
+                                    LayoutMinWidth: =16
+                                    AlignInContainer: =AlignInContainer.Stretch
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =18
+                                    Text: ="DÍAS SEGUIDOS MÁX."
+                              - txtJrDCons:
+                                  Control: Classic/TextInput@2.3.2
+                                  Properties:
+                                    BorderColor: =ColorValue(hexLine)
+                                    BorderThickness: =1
+                                    Default: =If(IsBlank(gJorDEd.MaxDiasConsecutivos), "", Text(gJorDEd.MaxDiasConsecutivos))
+                                    DelayOutput: =true
+                                    Height: =34
+                                    HintText: ="vacío = general (6)"
+                                    Size: =10
+                                    RadiusBottomLeft: =6
+                                    RadiusBottomRight: =6
+                                    RadiusTopLeft: =6
+                                    RadiusTopRight: =6
+                                    LayoutMinHeight: =16
+                                    LayoutMinWidth: =16
+                                    Format: =TextFormat.Number
+                        - conJrDSemF:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                              FillPortions: =1
+                              LayoutAlignItems: =LayoutAlignItems.Stretch
+                              LayoutGap: =2
+                            Children:
+                              - lblJrDSemK:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Color: =ColorValue(hexMuted)
+                                    Size: =8
+                                    LayoutMinHeight: =16
+                                    LayoutMinWidth: =16
+                                    AlignInContainer: =AlignInContainer.Stretch
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =18
+                                    Text: ="DÍAS POR SEMANA MÁX."
+                              - txtJrDSem:
+                                  Control: Classic/TextInput@2.3.2
+                                  Properties:
+                                    BorderColor: =ColorValue(hexLine)
+                                    BorderThickness: =1
+                                    Default: =If(IsBlank(gJorDEd.MaxDiasSemana), "", Text(gJorDEd.MaxDiasSemana))
+                                    DelayOutput: =true
+                                    Height: =34
+                                    HintText: ="vacío = general (6)"
+                                    Size: =10
+                                    RadiusBottomLeft: =6
+                                    RadiusBottomRight: =6
+                                    RadiusTopLeft: =6
+                                    RadiusTopRight: =6
+                                    LayoutMinHeight: =16
+                                    LayoutMinWidth: =16
+                                    Format: =TextFormat.Number
+                  - conJrDF2:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        AlignInContainer: =AlignInContainer.Stretch
+                        FillPortions: =0
+                        Height: =58
+                        LayoutGap: =10
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                      Children:
+                        - conJrDHEF:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                              FillPortions: =1
+                              LayoutAlignItems: =LayoutAlignItems.Stretch
+                              LayoutGap: =2
+                            Children:
+                              - lblJrDHEK:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Color: =ColorValue(hexMuted)
+                                    Size: =8
+                                    LayoutMinHeight: =16
+                                    LayoutMinWidth: =16
+                                    AlignInContainer: =AlignInContainer.Stretch
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =18
+                                    Text: ="HE POR DÍA (h)"
+                              - txtJrDHE:
+                                  Control: Classic/TextInput@2.3.2
+                                  Properties:
+                                    BorderColor: =ColorValue(hexLine)
+                                    BorderThickness: =1
+                                    Default: =Text(Coalesce(gJorDEd.TopeDiarioHE, TopeDiarioHEDefault))
+                                    DelayOutput: =true
+                                    Height: =34
+                                    HintText: ="2"
+                                    Size: =10
+                                    RadiusBottomLeft: =6
+                                    RadiusBottomRight: =6
+                                    RadiusTopLeft: =6
+                                    RadiusTopRight: =6
+                                    LayoutMinHeight: =16
+                                    LayoutMinWidth: =16
+                                    Format: =TextFormat.Number
+                        - conJrDAlF:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                              FillPortions: =1
+                              LayoutAlignItems: =LayoutAlignItems.Stretch
+                              LayoutGap: =2
+                            Children:
+                              - lblJrDAlK:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Color: =ColorValue(hexMuted)
+                                    Size: =8
+                                    LayoutMinHeight: =16
+                                    LayoutMinWidth: =16
+                                    AlignInContainer: =AlignInContainer.Stretch
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =18
+                                    Text: ="ALERTA HE SEMANA (h)"
+                              - txtJrDAl:
+                                  Control: Classic/TextInput@2.3.2
+                                  Properties:
+                                    BorderColor: =ColorValue(hexLine)
+                                    BorderThickness: =1
+                                    Default: =Text(Coalesce(gJorDEd.AlertaHESemana, AlertaHESemanaDefault))
+                                    DelayOutput: =true
+                                    Height: =34
+                                    HintText: ="6"
+                                    Size: =10
+                                    RadiusBottomLeft: =6
+                                    RadiusBottomRight: =6
+                                    RadiusTopLeft: =6
+                                    RadiusTopRight: =6
+                                    LayoutMinHeight: =16
+                                    LayoutMinWidth: =16
+                                    Format: =TextFormat.Number
+                  - conJrDF3:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        AlignInContainer: =AlignInContainer.Stretch
+                        FillPortions: =0
+                        Height: =58
+                        LayoutGap: =10
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                      Children:
+                        - conJrDFdsF:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                              FillPortions: =1
+                              LayoutAlignItems: =LayoutAlignItems.Stretch
+                              LayoutGap: =2
+                            Children:
+                              - lblJrDFdsK:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Color: =ColorValue(hexMuted)
+                                    Size: =8
+                                    LayoutMinHeight: =16
+                                    LayoutMinWidth: =16
+                                    AlignInContainer: =AlignInContainer.Stretch
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =18
+                                    Text: ="FIN DE SEMANA"
+                              - conJrDFdsFR:
+                                  Control: GroupContainer@1.5.0
+                                  Variant: AutoLayout
+                                  Properties:
+                                    LayoutDirection: =LayoutDirection.Horizontal
+                                    LayoutMinHeight: =16
+                                    LayoutMinWidth: =16
+                                    AlignInContainer: =AlignInContainer.Stretch
+                                    Height: =34
+                                    LayoutAlignItems: =LayoutAlignItems.Center
+                                    LayoutGap: =6
+                                  Children:
+                                    - tglJrDFds:
+                                        Control: Classic/Toggle@2.1.0
+                                        Properties:
+                                          Default: =Coalesce(gJorDEd.PermiteFinSemana, "SI") = "SI"
+                                          FalseText: =""
+                                          Height: =30
+                                          TrueText: =""
+                                          Width: =56
+                                          LayoutMinHeight: =16
+                                          LayoutMinWidth: =16
+                                    - lblJrDFdsTxt:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          Color: =ColorValue(hexInk)
+                                          Size: =9
+                                          LayoutMinHeight: =16
+                                          LayoutMinWidth: =16
+                                          FillPortions: =1
+                                          Height: =30
+                                          Text: ="Permite HE sábado y domingo"
+                        - conJrDFdsHF:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                              FillPortions: =1
+                              LayoutAlignItems: =LayoutAlignItems.Stretch
+                              LayoutGap: =2
+                            Children:
+                              - lblJrDFdsHK:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Color: =ColorValue(hexMuted)
+                                    Size: =8
+                                    LayoutMinHeight: =16
+                                    LayoutMinWidth: =16
+                                    AlignInContainer: =AlignInContainer.Stretch
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =18
+                                    Text: ="MÁX. HE SÁB/DOM (h)"
+                              - txtJrDFdsH:
+                                  Control: Classic/TextInput@2.3.2
+                                  Properties:
+                                    BorderColor: =ColorValue(hexLine)
+                                    BorderThickness: =1
+                                    Default: =Text(Coalesce(gJorDEd.MaxSabDom, 8))
+                                    DelayOutput: =true
+                                    Height: =34
+                                    HintText: ="8"
+                                    Size: =10
+                                    RadiusBottomLeft: =6
+                                    RadiusBottomRight: =6
+                                    RadiusTopLeft: =6
+                                    RadiusTopRight: =6
+                                    LayoutMinHeight: =16
+                                    LayoutMinWidth: =16
+                                    Format: =TextFormat.Number
+                  - conJrDF4:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        AlignInContainer: =AlignInContainer.Stretch
+                        FillPortions: =0
+                        Height: =58
+                        LayoutGap: =10
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                      Children:
+                        - conJrDCorF:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                              FillPortions: =2
+                              LayoutAlignItems: =LayoutAlignItems.Stretch
+                              LayoutGap: =2
+                            Children:
+                              - lblJrDCorK:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Color: =ColorValue(hexMuted)
+                                    Size: =8
+                                    LayoutMinHeight: =16
+                                    LayoutMinWidth: =16
+                                    AlignInContainer: =AlignInContainer.Stretch
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =18
+                                    Text: ="CORREO DEL RESPONSABLE"
+                              - txtJrDCor:
+                                  Control: Classic/TextInput@2.3.2
+                                  Properties:
+                                    BorderColor: =ColorValue(hexLine)
+                                    BorderThickness: =1
+                                    Default: =Coalesce(gJorDEd.CorreoResponsable, "")
+                                    DelayOutput: =true
+                                    Height: =34
+                                    HintText: ="correo@empresa.com"
+                                    Size: =10
+                                    RadiusBottomLeft: =6
+                                    RadiusBottomRight: =6
+                                    RadiusTopLeft: =6
+                                    RadiusTopRight: =6
+                                    LayoutMinHeight: =16
+                                    LayoutMinWidth: =16
+                        - conJrDActF:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                              FillPortions: =1
+                              LayoutAlignItems: =LayoutAlignItems.Stretch
+                              LayoutGap: =2
+                            Children:
+                              - lblJrDActK:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Color: =ColorValue(hexMuted)
+                                    Size: =8
+                                    LayoutMinHeight: =16
+                                    LayoutMinWidth: =16
+                                    AlignInContainer: =AlignInContainer.Stretch
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =18
+                                    Text: ="ESTADO"
+                              - conJrDActFR:
+                                  Control: GroupContainer@1.5.0
+                                  Variant: AutoLayout
+                                  Properties:
+                                    LayoutDirection: =LayoutDirection.Horizontal
+                                    LayoutMinHeight: =16
+                                    LayoutMinWidth: =16
+                                    AlignInContainer: =AlignInContainer.Stretch
+                                    Height: =34
+                                    LayoutAlignItems: =LayoutAlignItems.Center
+                                    LayoutGap: =6
+                                  Children:
+                                    - tglJrDAct:
+                                        Control: Classic/Toggle@2.1.0
+                                        Properties:
+                                          Default: =Coalesce(gJorDEd.Activa, "SI") = "SI"
+                                          FalseText: =""
+                                          Height: =30
+                                          TrueText: =""
+                                          Width: =56
+                                          LayoutMinHeight: =16
+                                          LayoutMinWidth: =16
+                                    - lblJrDActTxt:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          Color: =ColorValue(hexInk)
+                                          Size: =9
+                                          LayoutMinHeight: =16
+                                          LayoutMinWidth: =16
+                                          FillPortions: =1
+                                          Height: =30
+                                          Text: =If(tglJrDAct.Value, "Activo", "Inactivo")
+            - conJrDepFoot:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutMinHeight: =16
+                  LayoutMinWidth: =16
+                  AlignInContainer: =AlignInContainer.Stretch
+                  Fill: =ColorValue(hexSurface2)
+                  FillPortions: =0
+                  Height: =58
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutGap: =10
+                  LayoutJustifyContent: =LayoutJustifyContent.End
+                  PaddingLeft: =16
+                  PaddingRight: =16
+                Children:
+                  - btnJrDCancelar:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =ColorValue(hexLine)
+                        BorderThickness: =1
+                        Color: =ColorValue(hexInk)
+                        Fill: =RGBA(255, 255, 255, 1)
+                        HoverColor: =ColorValue(hexInk)
+                        HoverFill: =ColorValue(hexSurface2)
+                        RadiusBottomLeft: =6
+                        RadiusBottomRight: =6
+                        RadiusTopLeft: =6
+                        RadiusTopRight: =6
+                        FontWeight: =FontWeight.Semibold
+                        Height: =36
+                        OnSelect: =Set(varPopJorDep, false)
+                        Size: =10
+                        Text: ="Cancelar"
+                        Width: =110
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                  - btnJrDGuardar:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderThickness: =0
+                        Color: =ColorValue(hexInk)
+                        Fill: =colGreen
+                        HoverColor: =ColorValue(hexInk)
+                        HoverFill: =ColorFade(colGreen, -0.12)
+                        DisabledFill: =ColorFade(colGreen, 0.5)
+                        DisabledColor: =ColorValue(hexInk)
+                        RadiusBottomLeft: =6
+                        RadiusBottomRight: =6
+                        RadiusTopLeft: =6
+                        RadiusTopRight: =6
+                        FontWeight: =FontWeight.Semibold
+                        Height: =36
+                        OnSelect: |-
+                          =With(
+                              { _n: Trim(txtJrDNom.Text) },
+                              If(
+                                  IsBlank(_n),
+                                  Notify("⚠️ Escribe el nombre exacto del departamento.", NotificationType.Warning),
+                                  IfError(
+                                      Patch(
+                                          CONFIG_AREAS_HORAS_EXTRAS,
+                                          Coalesce(LookUp(CONFIG_AREAS_HORAS_EXTRAS, Title = _n), Defaults(CONFIG_AREAS_HORAS_EXTRAS)),
+                                          {
+                                              Title:               _n,
+                                              MaxDiasConsecutivos: If(IsBlank(Trim(txtJrDCons.Text)), Blank(), Value(txtJrDCons.Text)),
+                                              MaxDiasSemana:       If(IsBlank(Trim(txtJrDSem.Text)), Blank(), Value(txtJrDSem.Text)),
+                                              TopeDiarioHE:        Value(txtJrDHE.Text),
+                                              AlertaHESemana:      Value(txtJrDAl.Text),
+                                              PermiteFinSemana:    If(tglJrDFds.Value, "SI", "NO"),
+                                              MaxSabDom:           Value(txtJrDFdsH.Text),
+                                              CorreoResponsable:   Lower(Trim(txtJrDCor.Text)),
+                                              Activa:              If(tglJrDAct.Value, "SI", "NO")
+                                          }
+                                      );
+                                      ClearCollect(colConfigAreasHE, Filter(CONFIG_AREAS_HORAS_EXTRAS, Activa = "SI"));
+                                      Set(varPopJorDep, false);
+                                      Select(btnCargarJornada);
+                                      Notify("✅ Departamento " & _n & " guardado.", NotificationType.Success),
+                                      Notify("❌ No se pudo guardar: " & FirstError.Message, NotificationType.Error)
+                                  )
+                              )
+                          )
+                        Size: =10
+                        Text: ="💾 Guardar departamento"
+                        Width: =200
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+- conPopJorFil:
+    Control: GroupContainer@1.5.0
+    Variant: ManualLayout
+    Properties:
+      Fill: =RGBA(16, 30, 44, 0.55)
+      Height: =Parent.Height
+      Visible: =varPopJorFil
+      Width: =Parent.Width
+      X: =0
+      Y: =0
+    Children:
+      - conJrFilCard:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Fill: =RGBA(255, 255, 255, 1)
+            Height: =Min(520, Parent.Height - 24)
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Vertical
+            Width: =Min(420, Parent.Width - 24)
+            X: =(Parent.Width - Self.Width) / 2
+            Y: =(Parent.Height - Self.Height) / 2
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            LayoutMinHeight: =16
+            LayoutMinWidth: =16
+          Children:
+            - conJrFilHead:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutMinHeight: =16
+                  LayoutMinWidth: =16
+                  AlignInContainer: =AlignInContainer.Stretch
+                  FillPortions: =0
+                  Height: =52
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  PaddingLeft: =16
+                  PaddingRight: =12
+                Children:
+                  - lblJrFilTit:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =ColorValue(hexInk)
+                        Size: =12
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        FillPortions: =1
+                        FontWeight: =FontWeight.Bold
+                        Height: =30
+                        Text: =If(gJorFilTipo = "dep", "Departamento", "Jornada")
+                  - icoJrFilTitX:
+                      Control: ModernIcon@1.1.3
+                      Properties:
+                        Height: =26
+                        Icon: ="Dismiss"
+                        IconColor: =ColorValue(hexMuted)
+                        OnSelect: =Set(varPopJorFil, false)
+                        Width: =26
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+            - galJrFil:
+                Control: Gallery@2.15.0
+                Variant: BrowseLayout_Vertical_OneTextVariant_ver5.0
+                Properties:
+                  AlignInContainer: =AlignInContainer.Stretch
+                  FillPortions: =1
+                  Items: |-
+                    =If(
+                        gJorFilTipo = "dep",
+                        Sort(Distinct(colJorPer, Departamento), Value, SortOrder.Ascending),
+                        Sort(ForAll(colGruposJornada As _g, { Value: _g.Title }), Value, SortOrder.Ascending)
+                    )
+                  OnSelect: |-
+                    =If(
+                        gJorFilTipo = "dep",
+                        If(ThisItem.Value in colJorFDep.Valor, RemoveIf(colJorFDep, Valor = ThisItem.Value), Collect(colJorFDep, { Valor: ThisItem.Value })),
+                        If(ThisItem.Value in colJorFJor.Valor, RemoveIf(colJorFJor, Valor = ThisItem.Value), Collect(colJorFJor, { Valor: ThisItem.Value }))
+                    )
+                  ShowScrollbar: =true
+                  TemplatePadding: =0
+                  TemplateSize: =40
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                Children:
+                  - lblJrFilOpt:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =ColorValue(hexInk)
+                        Size: =10
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        Fill: =If(If(gJorFilTipo = "dep", ThisItem.Value in colJorFDep.Valor, ThisItem.Value in colJorFJor.Valor), ColorValue(hexInfoSoft), RGBA(255, 255, 255, 1))
+                        FontWeight: =If(If(gJorFilTipo = "dep", ThisItem.Value in colJorFDep.Valor, ThisItem.Value in colJorFJor.Valor), FontWeight.Semibold, FontWeight.Normal)
+                        Height: =Parent.TemplateHeight - 1
+                        PaddingLeft: =14
+                        Width: =Parent.TemplateWidth - 70
+                        X: =0
+                        Y: =0
+                        Text: =If(If(gJorFilTipo = "dep", ThisItem.Value in colJorFDep.Valor, ThisItem.Value in colJorFJor.Valor), "☑   ", "☐   ") & ThisItem.Value
+                  - lblJrFilN:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =ColorValue(hexFaint)
+                        Size: =8
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        Align: =Align.Right
+                        Fill: =If(If(gJorFilTipo = "dep", ThisItem.Value in colJorFDep.Valor, ThisItem.Value in colJorFJor.Valor), ColorValue(hexInfoSoft), RGBA(255, 255, 255, 1))
+                        Height: =Parent.TemplateHeight - 1
+                        PaddingRight: =14
+                        Width: =70
+                        X: =Parent.TemplateWidth - 70
+                        Y: =0
+                        Text: =If(gJorFilTipo = "dep", CountRows(Filter(colJorPer, Departamento = ThisItem.Value)), CountRows(Filter(colJorPer, If(IsBlank(Jornada), "L-V", Jornada) = ThisItem.Value)))
+                  - rectJrFilLinea:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        Fill: =ColorValue(hexLine)
+                        Height: =1
+                        Width: =Parent.TemplateWidth
+                        X: =0
+                        Y: =Parent.TemplateHeight - 1
+            - conJrFilFoot:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutMinHeight: =16
+                  LayoutMinWidth: =16
+                  AlignInContainer: =AlignInContainer.Stretch
+                  Fill: =ColorValue(hexSurface2)
+                  FillPortions: =0
+                  Height: =58
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutGap: =10
+                  LayoutJustifyContent: =LayoutJustifyContent.End
+                  PaddingLeft: =16
+                  PaddingRight: =16
+                Children:
+                  - btnJrFilTodos:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =ColorValue(hexLine)
+                        BorderThickness: =1
+                        Color: =ColorValue(hexInk)
+                        Fill: =RGBA(255, 255, 255, 1)
+                        HoverColor: =ColorValue(hexInk)
+                        HoverFill: =ColorValue(hexSurface2)
+                        RadiusBottomLeft: =6
+                        RadiusBottomRight: =6
+                        RadiusTopLeft: =6
+                        RadiusTopRight: =6
+                        FontWeight: =FontWeight.Semibold
+                        Height: =36
+                        OnSelect: =If(gJorFilTipo = "dep", Clear(colJorFDep), Clear(colJorFJor))
+                        Size: =10
+                        Text: ="Todos"
+                        Width: =100
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                  - btnJrFilOk:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderThickness: =0
+                        Color: =RGBA(255, 255, 255, 1)
+                        Fill: =ColorValue(hexInfo)
+                        HoverColor: =RGBA(255, 255, 255, 1)
+                        HoverFill: =ColorFade(ColorValue(hexInfo), -0.12)
+                        DisabledFill: =ColorFade(ColorValue(hexInfo), 0.5)
+                        DisabledColor: =RGBA(255, 255, 255, 1)
+                        RadiusBottomLeft: =6
+                        RadiusBottomRight: =6
+                        RadiusTopLeft: =6
+                        RadiusTopRight: =6
+                        FontWeight: =FontWeight.Semibold
+                        Height: =36
+                        OnSelect: =Set(varPopJorFil, false)
+                        Size: =10
+                        Text: ="Aplicar"
+                        Width: =120
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
